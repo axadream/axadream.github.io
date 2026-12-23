@@ -1,0 +1,116 @@
+{
+  "products": [
+    {
+      "id": "oh",
+      "name": "OpenHorizon",
+      "type": "App",
+      "status": "Live",
+      "problem": "A news reader for people who follow AI and tech but have little time. It installs like an app and needs no account.",
+      "live": "/OpenHorizon/",
+      "code": "https://github.com/axadream/OpenHorizon",
+      "facts": [
+        [
+          "Built with",
+          "TypeScript, React, Vite, Workbox"
+        ],
+        [
+          "Your data",
+          "Articles stay in your browser"
+        ],
+        [
+          "AI",
+          "On your device by default, cloud only if you choose it"
+        ],
+        [
+          "How I check it",
+          "Automated tests, linting and type checks"
+        ]
+      ],
+      "shipped": [
+        {
+          "id": "summaries",
+          "date": "2026-11-11",
+          "title": "Short AI summaries of long articles",
+          "why": "Get the point of a long article first, then decide whether to read it.",
+          "motion": "summary",
+          "alt": "Animation: a long article becomes three short summary lines",
+          "how": "It uses the browser's own model first, then a small model you can switch on, then an offline summarizer.",
+          "code": "https://github.com/axadream/OpenHorizon"
+        },
+        {
+          "id": "list",
+          "date": "2026-12-03",
+          "title": "Built with screen readers in mind",
+          "why": "Each article is one button with a clear name: title, source, date and whether it is unread.",
+          "image": "/assets/work/oh-list.webp",
+          "alt": "OpenHorizon article list on a phone, filled with sample articles",
+          "how": "A list of named buttons, plus an \"Actions for\" button so no swipe is needed. Testing on real devices with TalkBack and VoiceOver is still to do.",
+          "code": "https://github.com/axadream/OpenHorizon/pull/3"
+        },
+        {
+          "id": "update",
+          "date": "2026-12-03",
+          "title": "Tells you when an update is ready",
+          "why": "A small banner shows when a new version is out. One tap and you have it.",
+          "image": "/assets/work/oh-update.webp",
+          "alt": "OpenHorizon banner on a phone: Update available, with a Reload button",
+          "how": "A service worker looks for a new version every hour, when you return to the app and when you come back online. It reloads only when you say so.",
+          "code": "https://github.com/axadream/OpenHorizon/pull/2"
+        }
+      ]
+    }
+  ],
+  "planned": {
+    "title": "Next: a RAG or agent app",
+    "text": "I will publish its test results next to the app, so you can see how often it answers well and where it fails."
+  },
+  "lab": [
+    {
+      "id": "rag",
+      "track": "ai",
+      "label": "AI, RAG",
+      "title": "How an AI answers from your documents",
+      "why": "It searches your notes first, then writes the answer from what it found.",
+      "motion": "rag",
+      "alt": "Animation: four steps light up in order: question, search, sources, answer",
+      "how": "RAG means retrieval-augmented generation: find matching text, then give it to the model with the question."
+    },
+    {
+      "id": "decibels",
+      "track": "math",
+      "label": "Math, logarithms",
+      "title": "Why sound is measured in decibels",
+      "why": "A jet engine's sound carries billions of times more power than a whisper's. Logarithms make that range readable.",
+      "motion": "decibels",
+      "alt": "Animation: sound power shoots up while the decibel line climbs evenly from 30 to 140",
+      "how": "Each step multiplies power by 10 but adds only 10 dB: dB = 10 × log10(power ratio)."
+    },
+    {
+      "id": "cube",
+      "track": "3d",
+      "label": "3D, basics",
+      "title": "How a flat screen shows a 3D cube",
+      "why": "Turn each corner, then draw the far corners closer to the centre. Your eye does the rest.",
+      "motion": "cube",
+      "alt": "Animation: a wireframe cube turning",
+      "how": "Sine and cosine turn the points, then dividing by distance makes far things smaller. Plain JavaScript, no 3D library."
+    }
+  ],
+  "next": [
+    {
+      "track": "ai",
+      "title": "A RAG or agent app,",
+      "text": "with tests that measure how good its answers are."
+    },
+    {
+      "track": "math",
+      "title": "More math drills,",
+      "text": "each with its own Python file and chart."
+    },
+    {
+      "track": "3d",
+      "title": "My first Three.js scene,",
+      "text": "live in the page."
+    }
+  ]
+}

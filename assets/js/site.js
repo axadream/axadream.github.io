@@ -28,8 +28,7 @@ document.documentElement.classList.add('js');
 	const addr = u + '@' + d;
 	document.querySelectorAll('[data-email]').forEach((a) => {
 		a.href = 'mailto:' + addr;
-		a.textContent = 'Email';
-		a.setAttribute('aria-label', 'Email ' + addr);
+		a.setAttribute('aria-label', a.textContent.trim() + ': ' + addr);
 	});
 })();
 
@@ -40,7 +39,7 @@ document.documentElement.classList.add('js');
 		r.dataset.theme = t;
 		b.setAttribute('aria-pressed', l);
 		b.setAttribute('aria-label', 'Switch to ' + (l ? 'dark' : 'light') + ' theme');
-		document.getElementById('tc').content = l ? '#F5F7FA' : '#0F1115';
+		document.getElementById('tc').content = l ? '#F5F7F9' : '#0E1116';
 	};
 	set(r.dataset.theme || 'dark');
 	b.onclick = () => {
@@ -51,13 +50,6 @@ document.documentElement.classList.add('js');
 	const sc = () => h.classList.toggle('is-scrolled', scrollY > 8);
 	sc();
 	addEventListener('scroll', sc, { passive: true });
-	if (!('IntersectionObserver' in window)) return;
-	const o = new IntersectionObserver((es) => es.forEach((e) => {
-		if (!e.isIntersecting) return;
-		document.querySelectorAll('.nav-list a').forEach((a) =>
-			a.toggleAttribute('aria-current', a.hash === '#' + e.target.id) && a.setAttribute('aria-current', 'true'));
-	}), { rootMargin: '-40% 0px -55% 0px' });
-	document.querySelectorAll('#projects,#log').forEach((s) => o.observe(s));
 })();
 
 if (!reduced) {

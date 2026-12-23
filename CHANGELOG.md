@@ -4,6 +4,27 @@ All notable changes to this site are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-23
+
+### Added
+
+- Redesign, version 2: a new Home, `/work/` and `/lab/` pages, and a rewritten `/about/`.
+- `data/cards.json` holds every card; `scripts/cards.mjs` checks and renders it. A missing field, a leftover [placeholder] or an unknown animation stops the build.
+- `assets/js/motion.js`: small canvas animations without a library. They play on hover, or with the Play button; with reduced motion only the button plays them.
+- The guard also rejects a number of years and job-seeking wording on generated pages.
+
+### Changed
+
+- The practice log is no longer linked, is marked noindex and left the sitemap. `/log/` and `/feed.xml` stay online.
+- Navigation is Work, Lab, About. The footer has GitHub, LinkedIn and Email on every page.
+- Lighthouse checks `/work/` and `/lab/` instead of `/log/`, because a noindex page cannot pass its SEO check.
+- The JavaScript budget counts `motion.js`, and `graph-scene.js` only when a page contains the 3D map.
+- Sharing images regenerated; `og-lab.png` is new.
+
+### Removed
+
+- The 3D map, the "Now" card and the log rows on Home. The map code stays in the repository for a later release.
+
 ## [1.9.3] - 2026-11-16
 
 ### Changed

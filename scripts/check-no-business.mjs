@@ -2,7 +2,7 @@
 // Guard: fails if commercial/ad terms or the reserved sub-project segment
 // appear in the shipped repo. Terms are assembled from parts so this file
 // does not contain them literally. Also checks version agreement, the
-// reserved-section flags in site.config.json, external hosts in shipped
+// section flags in site.config.json, external hosts in shipped
 // .html/.css/.js files, log entry validity, build-log freshness, and the
 // admin/ host allowlist, and that graph chunks load only behind a user action.
 // Node >= 18, no dependencies.
@@ -136,8 +136,8 @@ try {
   if (config.threeDWork !== false) {
     failures.push('site.config.json: threeDWork must be exactly false');
   }
-  if (config.lab !== false) {
-    failures.push('site.config.json: lab must be exactly false');
+  if (config.lab !== true) {
+    failures.push('site.config.json: lab must be exactly true (the Lab is live since 2.0.0)');
   }
 } catch (e) {
   failures.push(`site.config.json: cannot read or parse (${e.message})`);
@@ -156,7 +156,7 @@ try {
 }
 
 // Footer version check on every generated page. Core pages must exist; work/*/index.html is optional.
-const CORE_PAGES = ['index.html', 'about/index.html', 'log/index.html'];
+const CORE_PAGES = ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html', 'log/index.html'];
 let workPages = [];
 try {
   const dirs = await readdir(join(root, 'work'), { withFileTypes: true });
@@ -188,7 +188,13 @@ const JS_GZIP_BUDGET = 12288;
 const JS_RAW_WARN = 24000;
 try {
   const parts = [];
-  for (const f of ['assets/js/site.js', 'assets/js/graph-layout.js', 'assets/js/graph-scene.js']) {
+  // graph-scene.js is the lazy chunk of the 3D map. It is counted only when a page has the map's canvas,
+  // because site.js never loads it otherwise. Bringing the map back puts it in the budget again.
+  const files = ['assets/js/site.js', 'assets/js/graph-layout.js', 'assets/js/motion.js'];
+  for (const page of CORE_PAGES) {
+    if ((await readFile(join(root, page), 'utf8')).includes('id="hero-canvas"')) { files.push('assets/js/graph-scene.js'); break; }
+  }
+  for (const f of files) {
     parts.push(await readFile(join(root, f), 'utf8'));
   }
   const html = await readFile(join(root, 'index.html'), 'utf8');
@@ -263,6 +269,14 @@ try {
   }
 } catch (e) {
   failures.push(`content/log: cannot read (${e.message})`);
+}
+
+// Wording (9): no generated page may state a number of years or job-seeking phrases.
+const WORDING = /\b(?:\d+\s*\+?|ten|fifteen|twenty|thirty)[\s-]+years\b|open to work|for hire|job search|looking for (?:a )?(?:job|work|role)/i;
+for (const page of [...CORE_PAGES, ...workPages, 'feed.xml']) {
+  if (!existsSync(join(root, page))) continue;
+  const hit = WORDING.exec(await readFile(join(root, page), 'utf8'));
+  if (hit) failures.push(`${page}: wording not allowed: "${hit[0]}"`);
 }
 
 // Build freshness (7): generated log outputs must match a fresh build.

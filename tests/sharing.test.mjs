@@ -12,7 +12,7 @@ const IMG_BASE = 'https://alepax.com/assets/img/';
 const FEED_URL = 'https://alepax.com/feed.xml';
 
 function pages() {
-  const list = ['index.html', 'about/index.html', 'log/index.html'];
+  const list = ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html', 'log/index.html'];
   const work = join(repo, 'work');
   if (existsSync(work)) {
     for (const d of readdirSync(work)) {
@@ -60,13 +60,13 @@ for (const p of pages()) {
     assert.equal(metaContent(html, 'name', 'twitter:card').length, 1, 'twitter:card present');
 
     const feedLinks = attrs(html, /<link rel="alternate" type="application\/atom\+xml"[^>]*href="([^"]*)"/g);
-    assert.deepEqual(feedLinks, [FEED_URL], 'exactly one Atom alternate link to /feed.xml');
+    assert.deepEqual(feedLinks, p === 'log/index.html' ? [FEED_URL] : [], 'only the archive announces the log feed');
   });
 }
 
-test('og:image and twitter:image carry ?v=<site version> on index, about, log', () => {
+test('og:image and twitter:image carry ?v=<site version> on every page', () => {
   const version = JSON.parse(read('site.config.json')).version;
-  for (const p of ['index.html', 'about/index.html', 'log/index.html']) {
+  for (const p of pages()) {
     const html = read(p);
     for (const [attr, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
       const v = metaContent(html, attr, name);
@@ -78,8 +78,8 @@ test('og:image and twitter:image carry ?v=<site version> on index, about, log', 
 
 // ---------- b) generated share images ----------
 
-test('og-home, og-about, og-log, og-work exist and are <= 60 KB', () => {
-  for (const t of ['home', 'about', 'log', 'work']) {
+test('og-home, og-about, og-log, og-work, og-lab exist and are <= 60 KB', () => {
+  for (const t of ['home', 'about', 'log', 'work', 'lab']) {
     const png = join(repo, 'assets', 'img', `og-${t}.png`);
     const jpg = join(repo, 'assets', 'img', `og-${t}.jpg`);
     const f = existsSync(png) ? png : jpg;
@@ -180,7 +180,7 @@ test('every generated page footer shows (c) year and version, no date, year is n
   }).filter((y) => y !== null);
   const newest = Math.max(...years);
   const re = new RegExp(`<p class="foot-ver">© (\\d{4}) Alex Pintea · <a [^>]*>v${version.replace(/\./g, '\\.')}</a></p>`);
-  for (const p of ['index.html', 'about/index.html', 'log/index.html']) {
+  for (const p of pages()) {
     const html = read(p);
     const m = re.exec(html);
     assert.ok(m, `${p}: foot-ver matches`);

@@ -11,7 +11,7 @@ const repo = join(here, '..');
 
 function tempRoot(files) {
   const root = mkdtempSync(join(tmpdir(), 'feed-'));
-  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'site.config.json']) {
+  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'data/cards.json', 'assets/js/motion.js', 'assets/work/oh-list.webp', 'assets/work/oh-update.webp', 'site.config.json']) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));
   }

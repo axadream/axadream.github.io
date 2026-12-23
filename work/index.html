@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work by Alex Pintea</title>
+<meta name="description" content="OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.">
+<link rel="canonical" href="https://alepax.com/work/">
+<meta name="theme-color" content="#0E1116" id="tc">
+<meta name="color-scheme" content="dark">
+<script>try{var t=localStorage.theme;if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;if(t==='light')document.getElementById('tc').content='#F5F7F9'}}catch(e){}</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alex Pintea">
+<meta property="og:title" content="Work by Alex Pintea">
+<meta property="og:description" content="OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.">
+<meta property="og:url" content="https://alepax.com/work/">
+<meta property="og:image" content="https://alepax.com/assets/img/og-work.png?v=2.0.0">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Work by Alex Pintea">
+<meta name="twitter:description" content="OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.">
+<meta name="twitter:image" content="https://alepax.com/assets/img/og-work.png?v=2.0.0">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/vendor/space-grotesk/SpaceGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="wordmark" href="/">Alex Pintea</a>
+    <nav aria-label="Primary">
+      <ul class="nav-list">
+        <li><a href="/work/" aria-current="page">Work</a></li>
+        <li><a href="/lab/">Lab</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <button id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+<section aria-labelledby="p-oh">
+<div class="product-head">
+<div>
+<span class="kicker">App, live</span>
+<h1 id="p-oh">OpenHorizon</h1>
+<p class="lead">A news reader for people who follow AI and tech but have little time. It installs like an app and needs no account.</p>
+</div>
+<p class="links"><a class="btn btn-primary" href="/OpenHorizon/">Open the app</a><a class="btn btn-secondary" href="https://github.com/axadream/OpenHorizon" rel="noopener">See the code</a></p>
+</div>
+<dl class="facts">
+<div><dt>Built with</dt><dd>TypeScript, React, Vite, Workbox</dd></div>
+<div><dt>Your data</dt><dd>Articles stay in your browser</dd></div>
+<div><dt>AI</dt><dd>On your device by default, cloud only if you choose it</dd></div>
+<div><dt>How I check it</dt><dd>Automated tests, linting and type checks</dd></div>
+</dl>
+</section>
+<section aria-labelledby="s-oh">
+<h2 id="s-oh">Recently shipped</h2>
+<div class="features">
+<article class="tile feature" id="summaries" aria-labelledby="f-summaries">
+<div class="motion" data-motion="summary"><canvas role="img" aria-label="Animation: a long article becomes three short summary lines"></canvas><button type="button" aria-describedby="f-summaries">Play</button></div>
+<div class="tile-body">
+<time datetime="2026-11-11">11 November 2026</time>
+<h3 id="f-summaries">Short AI summaries of long articles</h3>
+<p>Get the point of a long article first, then decide whether to read it.</p>
+<details class="hood"><summary>Under the hood</summary><p>It uses the browser&#39;s own model first, then a small model you can switch on, then an offline summarizer.</p><p><a href="https://github.com/axadream/OpenHorizon" rel="noopener">See the code</a></p></details>
+</div>
+</article>
+<article class="tile feature" id="list" aria-labelledby="f-list">
+<img class="feature-shot" src="/assets/work/oh-list.webp" width="780" height="520" loading="lazy" decoding="async" alt="OpenHorizon article list on a phone, filled with sample articles">
+<div class="tile-body">
+<time datetime="2026-12-03">3 December 2026</time>
+<h3 id="f-list">Built with screen readers in mind</h3>
+<p>Each article is one button with a clear name: title, source, date and whether it is unread.</p>
+<details class="hood"><summary>Under the hood</summary><p>A list of named buttons, plus an &quot;Actions for&quot; button so no swipe is needed. Testing on real devices with TalkBack and VoiceOver is still to do.</p><p><a href="https://github.com/axadream/OpenHorizon/pull/3" rel="noopener">See the code</a></p></details>
+</div>
+</article>
+<article class="tile feature" id="update" aria-labelledby="f-update">
+<img class="feature-shot" src="/assets/work/oh-update.webp" width="780" height="520" loading="lazy" decoding="async" alt="OpenHorizon banner on a phone: Update available, with a Reload button">
+<div class="tile-body">
+<time datetime="2026-12-03">3 December 2026</time>
+<h3 id="f-update">Tells you when an update is ready</h3>
+<p>A small banner shows when a new version is out. One tap and you have it.</p>
+<details class="hood"><summary>Under the hood</summary><p>A service worker looks for a new version every hour, when you return to the app and when you come back online. It reloads only when you say so.</p><p><a href="https://github.com/axadream/OpenHorizon/pull/2" rel="noopener">See the code</a></p></details>
+</div>
+</article>
+</div>
+</section>
+<section class="planned" aria-labelledby="planned-title">
+<span class="kicker">Planned</span>
+<h2 id="planned-title">Next: a RAG or agent app</h2>
+<p>I will publish its test results next to the app, so you can see how often it answers well and where it fails.</p>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <p class="foot-ask">Questions or ideas about these projects? Email me.</p>
+    <ul class="foot-links">
+      <li><a class="btn btn-secondary" href="https://github.com/axadream" rel="noopener">GitHub</a></li>
+      <li><a class="btn btn-secondary" href="https://www.linkedin.com/in/alex-pintea" rel="noopener">LinkedIn</a></li>
+      <li><a class="btn btn-primary" href="#" data-email>Email me</a></li>
+    </ul>
+    <p class="foot-ver">© 2026 Alex Pintea · <a href="https://github.com/axadream/axadream.github.io/blob/main/CHANGELOG.md" rel="noopener">v2.0.0</a></p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/site.js"></script>
+<script src="/assets/js/motion.js" defer></script>
+</body>
+</html>
