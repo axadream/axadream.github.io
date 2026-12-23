@@ -4,8 +4,22 @@
   <title>Alex Pintea — practice log</title>
   <link rel="self" type="application/atom+xml" href="https://alepax.com/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://alepax.com/log/"/>
-  <updated>2026-11-16T08:02:00.000Z</updated>
+  <updated>2026-12-03T20:53:08.000Z</updated>
   <author><name>Alex Pintea</name><uri>https://alepax.com/</uri></author>
+  <entry>
+    <id>https://alepax.com/log/#e-20261203T205308Z</id>
+    <title>Ep 16 · AI Study</title>
+    <link href="https://alepax.com/log/#e-20261203T205308Z"/>
+    <updated>2026-12-03T20:53:08.000Z</updated>
+    <summary>Proved with own runs that a wrong part count raises ValueError (IndexError and KeyError tested and rejected against the docs); passed the L0-009, L0-010 and L0-011 quiz. Card L0-029.</summary>
+  </entry>
+  <entry>
+    <id>https://alepax.com/log/#e-20261202T200000Z</id>
+    <title>Ep 15 · AI Study</title>
+    <link href="https://alepax.com/log/#e-20261202T200000Z"/>
+    <updated>2026-12-02T20:00:00.000Z</updated>
+    <summary>Quiz: missed L0-007 and L0-008, passed both on retry by running the code myself. Ran parse_line on a 4-part line (no error), worked out why a wrong part count must fail loudly, and wrote my first raise TypeError.</summary>
+  </entry>
   <entry>
     <id>https://alepax.com/log/#e-20261116T080200Z</id>
     <title>Ep 14 · App</title>
@@ -61,19 +75,5 @@
     <link href="https://alepax.com/log/#e-20261106T190000Z"/>
     <updated>2026-11-06T19:00:00.000Z</updated>
     <summary>Over 50 minutes on the AI path.</summary>
-  </entry>
-  <entry>
-    <id>https://alepax.com/log/#e-20261105T190000Z</id>
-    <title>Ep 6 · AI Study</title>
-    <link href="https://alepax.com/log/#e-20261105T190000Z"/>
-    <updated>2026-11-05T19:00:00.000Z</updated>
-    <summary>50 minutes of coding and explanations for the AI path.</summary>
-  </entry>
-  <entry>
-    <id>https://alepax.com/log/#e-20261104T190000Z</id>
-    <title>Ep 5 · AI Study</title>
-    <link href="https://alepax.com/log/#e-20261104T190000Z"/>
-    <updated>2026-11-04T19:00:00.000Z</updated>
-    <summary>Several minutes of coding and explanations for the AI path.</summary>
   </entry>
 </feed>

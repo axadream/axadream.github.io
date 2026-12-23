@@ -4,10 +4,11 @@
 //   node scripts/build-log.mjs           write outputs
 //   node scripts/build-log.mjs --check   render in memory, exit 1 if any output is out of date
 //
-// Inputs : content/log/*.md, schema/log-entry.schema.json, data/projects.json, index.html
-// Also: content/about.md -> about/index.html, an /about/ entry in sitemap.xml, and index.html JSON-LD jobTitle.
-// Outputs: index.html (only between <!-- log:start --> and <!-- log:end -->),
-//          log/index.html (fully generated), data/nodes.json
+// Inputs : content/log/*.md, schema/log-entry.schema.json, data/projects.json, data/cards.json, index.html
+// Also: content/about.md -> about/index.html, sitemap.xml entries, and index.html JSON-LD jobTitle.
+// Outputs: index.html (only the map, lab and next regions), work/index.html, lab/index.html,
+//          log/index.html (unlinked archive, noindex), feed.xml, data/nodes.json (log data, no page uses it)
+// The cards themselves are checked and rendered in cards.mjs.
 // Schema-invalid entries are reported, skipped, and make the run exit 1. A front matter PARSE failure
 // throws (exit 1, names the file). Drafts are skipped silently.
 // Plain Node ESM, node: builtins only. Importing this module does not run the build.
@@ -15,8 +16,9 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loadCards, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
+import { mapHtml } from './map.mjs';
 
-const HOME_COUNT = 3;
 const NODE_COUNT = 12;
 const LABEL_MAX = 60;
 const ROOT_DEFAULT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -237,14 +239,13 @@ function between(html, startTag, endTag) {
 }
 
 /** Start-here nav: exactly three links; the handbook link is omitted when handbook_base is empty. */
-export function startHereHtml(base = '', home = false) {
+export function startHereHtml(base = '') {
   const items = [
     '    <li><a href="/OpenHorizon/">OpenHorizon</a></li>\n',
     base ? `    <li><a href="${esc(base)}">Handbook</a></li>\n` : '',
     '    <li><a href="https://github.com/axadream" rel="noopener noreferrer">GitHub</a></li>\n',
   ].join('');
-  const more = home ? '<p class="start-more">What the labels mean, and all entries → <a href="/log/">/log/</a></p>\n' : '';
-  return `<nav class="start-here" aria-label="Start here">\n  <ul>\n${items}  </ul>\n</nav>\n${more}`;
+  return `<nav class="start-here" aria-label="Start here">\n  <ul>\n${items}  </ul>\n</nav>\n`;
 }
 
 /** Static legend for the archive page only. Badge classes match the card badges. */
@@ -258,7 +259,7 @@ const LEGEND_HTML = `<section class="log-legend" aria-label="Legend">
 `;
 
 /** Open Graph / Twitter card tags plus the Atom alternate link. Inputs are plain text. */
-export function metaTags({ title, desc, url, image, version, profile = false }) {
+export function metaTags({ title, desc, url, image, version, profile = false, feed = false }) {
   if (!version) throw new Error('metaTags(): version is required');
   const img = `https://alepax.com/assets/img/${image}?v=${version}`;
   return [
@@ -275,7 +276,7 @@ export function metaTags({ title, desc, url, image, version, profile = false }) 
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${esc(img)}">`,
-    '<link rel="alternate" type="application/atom+xml" title="Practice log" href="https://alepax.com/feed.xml">',
+    ...(feed ? ['<link rel="alternate" type="application/atom+xml" title="Practice log" href="https://alepax.com/feed.xml">'] : []),
   ].join('\n');
 }
 
@@ -313,13 +314,13 @@ ${items}</feed>
 }
 
 /** Shared page chrome taken from index.html: head template, header (nav fixed for sub-pages), footer. */
-function chrome(index, version, { aboutCurrent = false } = {}) {
+function chrome(index, version, { current = '', archive = false } = {}) {
   const themeScript = (/<script>try\{var t=localStorage\.theme[\s\S]*?<\/script>/.exec(index) || [])[0];
   const header = (/<header class="site-header">[\s\S]*?<\/header>/.exec(index) || [])[0];
   const footer = (/<footer class="site-footer">[\s\S]*?<\/footer>/.exec(index) || [])[0];
   if (!themeScript || !header || !footer) throw new Error('index.html: theme script, header or footer not found');
-  let nav = header.replace('href="#projects"', 'href="/#projects"').replace('href="#log"', aboutCurrent ? 'href="/log/"' : 'href="/#log"');
-  if (aboutCurrent) { const navAbout = nav.replace('<a href="/about/">', '<a href="/about/" aria-current="page">'); if (navAbout === nav) throw new Error('index.html header: About link not found'); nav = navAbout; }
+  const nav = current ? header.replace(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : header;
+  if (current && nav === header) throw new Error(`index.html header: link ${current} not found`);
   // title/desc are plain text (escaped here); image is a file name under /assets/img/.
   const head = (title, desc, canonical, extra, image, profile = false) => {
   if (image === undefined) throw new Error('head(): image is required');
@@ -331,10 +332,10 @@ function chrome(index, version, { aboutCurrent = false } = {}) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
-<meta name="theme-color" content="#0F1115" id="tc">
+${archive ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#0E1116" id="tc">
 <meta name="color-scheme" content="dark">
 ${themeScript}
-${metaTags({ title, desc, url: canonical, image, version, profile })}
+${metaTags({ title, desc, url: canonical, image, version, profile, feed: archive })}
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -363,48 +364,37 @@ export function parseAbout(text) {
 }
 
 function aboutHtml(index, about, version) {
-  const { head, footer } = chrome(index, version, { aboutCurrent: true });
-  if (about.paras.length < 5) throw new Error('content/about.md: expected title, location, 2 paragraphs, education');
-  const [titleLine, location, p1, p2, edu] = about.paras;
-  const first = p1.split(/(?<=\.)\s/)[0];
+  const { head, footer } = chrome(index, version, { current: '/about/' });
+  if (about.paras.length < 5) throw new Error('content/about.md: expected headline, 2 paragraphs, location, education');
+  const [headline, p1, p2, location, edu] = about.paras;
   const person = { '@context': 'https://schema.org', '@type': 'Person', ...PERSON, jobTitle: about.jobTitle };
   const page = { '@context': 'https://schema.org', '@type': 'ProfilePage', url: 'https://alepax.com/about/', mainEntity: { '@type': 'Person', name: PERSON.name, url: PERSON.url } };
-  const tile = (href, title, text) => `      <a class="card about-tile" href="${href}"><h3>${title}</h3><p>${text}</p><span class="about-arrow" aria-hidden="true">→</span></a>\n`;
-  return head('About — Alex Pintea', first, 'https://alepax.com/about/', ld(person) + ld(page), 'og-about.png', true) + `<main id="main">
-  <section class="about-hero" aria-labelledby="about-name">
-    <div class="wrap">
-      <h1 id="about-name" class="about-name">Alex Pintea</h1>
-      <p class="about-title">${esc(titleLine)}</p>
-      <p class="about-loc">${esc(location)}</p>
-    </div>
-  </section>
-  <div class="wrap about-body">
-    <div class="about-grid">
-      <div class="about-text">
-        <p>${esc(p1)}</p>
-        <p>${esc(p2)}</p>
-      </div>
-      <aside class="card about-facts" aria-label="Facts">
-        <h2>Education</h2>
-        <p>${esc(edu)}</p>
-        <h2>Tracks</h2>
-        <ul class="about-tracks">
-          <li><span class="dot" style="background:var(--track-ai-study)" aria-hidden="true"></span>AI</li>
-          <li><span class="dot" style="background:var(--track-math)" aria-hidden="true"></span>Math</li>
-          <li><span class="dot" style="background:var(--track-3d)" aria-hidden="true"></span>3D</li>
-        </ul>
-      </aside>
-    </div>
-    <h2 class="about-h">Explore on this site</h2>
-    <div class="about-tiles">
-${tile('/OpenHorizon/', 'OpenHorizon', 'A shipped, installable PWA RSS reader.')}${tile('/log/', 'Engineering Log', 'Daily builds, experiments and code attribution.')}${tile('/AI_Engineering_Handbook/', 'AI Engineering Handbook', 'Open study notes, CC BY 4.0.')}    </div>
-    <h2 class="about-h">Connect</h2>
-    <div class="links about-connect">
-      <a class="btn btn-secondary" href="https://github.com/axadream" rel="noopener">GitHub</a>
-      <a class="btn btn-secondary" href="https://www.linkedin.com/in/alex-pintea" rel="noopener">LinkedIn</a>
-      <a class="btn btn-secondary" href="#" data-email>Email</a>
-    </div>
-  </div>
+  const step = (title, text) => `<li><strong>${title}</strong><span>${text}</span></li>\n`;
+  return head('About Alex Pintea', p1, 'https://alepax.com/about/', ld(person) + ld(page), 'og-about.png', true) + `<main id="main" class="wrap page">
+<section class="about-lead">
+<h1>${esc(headline)}</h1>
+<p>${esc(p1)}</p>
+<p>${esc(p2)}</p>
+</section>
+<section aria-labelledby="job-title">
+<h2 id="job-title">What I do in my day job</h2>
+<ol class="steps">
+${step('Listen', 'Find out what production really needs.')}${step('Specify', 'Write it as a clear technical requirement.')}${step('Check', 'Make sure it works on the shop floor.')}</ol>
+</section>
+<section aria-label="Facts">
+<dl class="facts">
+<div><dt>Education</dt><dd>${edu.split(' · ').map(esc).join('<br>')}</dd></div>
+<div><dt>Based in</dt><dd>${esc(location)}</dd></div>
+<div><dt>Learning now</dt><dd>AI engineering, math, 3D</dd></div>
+</dl>
+</section>
+<section class="tile band" aria-labelledby="hb-title">
+<div>
+<h2 id="hb-title">My AI engineering notes</h2>
+<p>I add a card only when I have proved the idea with my own code. It starts with Python basics and grows as I learn. Free to read and reuse.</p>
+</div>
+<p class="links"><a class="btn btn-secondary" href="https://alepax.com/AI_Engineering_Handbook/">Read my notes</a></p>
+</section>
 </main>
 
 ${footer}
@@ -415,8 +405,23 @@ ${footer}
 `;
 }
 
+/** motion.js is loaded only on a page that has an animation. */
+const motionTag = (html) => (html.includes('class="motion"') ? '<script src="/assets/js/motion.js" defer></script>\n' : '');
+
+/** /work/ and /lab/: shared chrome around the card pages from cards.mjs. */
+function cardPage(index, version, { path, title, desc, image, main }) {
+  const { head, footer } = chrome(index, version, { current: path });
+  return head(title, desc, `https://alepax.com${path}`, '', image) + main + `
+${footer}
+
+<script type="module" src="/assets/js/site.js"></script>
+${motionTag(main)}</body>
+</html>
+`;
+}
+
 function archiveHtml(index, entries, base, version) {
-  const { head, footer } = chrome(index, version);
+  const { head, footer } = chrome(index, version, { archive: true });
   const n = entries.length;
   const rows = [...entries].reverse().map((e) => `      ${rowHtml(e, base)}`).join('\n');
   const author = { '@type': 'Person', name: PERSON.name, url: PERSON.url };
@@ -487,9 +492,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
     if (!re.test(index)) throw new Error(`index.html: ${prop} tag for og-home.png not found`);
     index = index.replace(re, `$1?v=${version}$2`);
   }
-  const [s, e] = between(index, '<!-- log:start -->\n', '<!-- log:end -->');
-  const home = newest.slice(0, HOME_COUNT);
-  const homeRows = home.map((x) => `        ${rowHtml(x, base)}\n`).join('');
+  const cards = loadCards(root);
   const projects = JSON.parse(readFileSync(join(root, 'data', 'projects.json'), 'utf8'));
   const logNodes = newest.map((x) => {
     const t = x.text.length > LABEL_MAX ? x.text.slice(0, LABEL_MAX - 1) + '…' : x.text;
@@ -499,26 +502,29 @@ export function build({ root = ROOT_DEFAULT } = {}) {
   });
   const nodes = [...projects, ...logNodes];
 
-  // Site-map nav: one item per node, same order as nodes.json; log nodes link to /log/#e-<ts>.
-  const mapRows = nodes.map((n) => {
-    return `          <li><a href="${esc(n.url)}" data-node="${esc(n.id)}">${esc(n.label)}</a></li>\n`;
-  }).join('');
   const aboutPath = join(root, 'content', 'about.md');
   const about = existsSync(aboutPath) ? parseAbout(readFileSync(aboutPath, 'utf8')) : null;
-  let withLog = index.slice(0, s) + homeRows + index.slice(e);
-  if (about) { let found = false; withLog = withLog.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, (block) => block.replace(/("jobTitle":)"(?:[^"\\]|\\.)*"/, (_, k) => { found = true; return k + JSON.stringify(about.jobTitle); })); if (!found) throw new Error('index.html: Person JSON-LD jobTitle not found'); }
-  const [ss, se] = between(withLog, '<!-- start:start -->\n', '<!-- start:end -->');
-  withLog = withLog.slice(0, ss) + startHereHtml(base, true) +withLog.slice(se);
-  const [ms, me] = between(withLog, '<!-- sitemap:start -->\n', '<!-- sitemap:end -->');
+  let home = index;
+  for (const [name, html] of [['map', mapHtml(cards)], ['lab', homeLab(cards)], ['next', homeNext(cards)], ['labnav', labNav(cards)], ['motion', motionTag(homeLab(cards))]]) {
+    const [from, to] = between(home, `<!-- ${name}:start -->\n`, `<!-- ${name}:end -->`);
+    home = home.slice(0, from) + html + home.slice(to);
+  }
+  if (about) {
+    let found = false;
+    home = home.replace(/("jobTitle":)"(?:[^"\\]|\\.)*"/, (_, k) => { found = true; return k + JSON.stringify(about.jobTitle); });
+    if (!found) throw new Error('index.html: Person JSON-LD jobTitle not found');
+  }
 
   const outputs = {
-    'index.html': withLog.slice(0, ms) + mapRows + withLog.slice(me),
-    'log/index.html': archiveHtml(index, valid, base, version),
+    'index.html': home,
+    'work/index.html': cardPage(home, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
+    ...(cards.lab.length ? { 'lab/index.html': cardPage(home, version, { path: '/lab/', title: 'Lab by Alex Pintea', desc: 'Math in real life: small cards that move, each with the calculation behind it.', image: 'og-lab.png', main: labMain(cards) }) } : {}),
+    'log/index.html': archiveHtml(home, valid, base, version),
     'feed.xml': feedXml(valid),
     'data/nodes.json': '[\n' + nodes.map((n) => '  ' + JSON.stringify(n)).join(',\n') + '\n]\n',
   };
   const smPath = join(root, 'sitemap.xml');
-  if (about) outputs['about/index.html'] = aboutHtml(index, about, version);
+  if (about) outputs['about/index.html'] = aboutHtml(home, about, version);
   if (existsSync(smPath)) {
     let sm = readFileSync(smPath, 'utf8').replace(/\r\n/g, '\n');
     const day = valid.length ? valid[valid.length - 1].date : null;
@@ -529,13 +535,16 @@ export function build({ root = ROOT_DEFAULT } = {}) {
       const end = sm.indexOf('</urlset>');
       sm = sm.slice(0, end) + `  <url>\n    <loc>${loc}</loc>\n${lm}  </url>\n` + sm.slice(end);
     };
+    sm = sm.replace(/  <url>\s*<loc>https:\/\/alepax\.com\/log\/<\/loc>[\s\S]*?<\/url>\n/, ''); // the archive is noindex
+    addUrl('https://alepax.com/work/', null);
+    if (cards.lab.length) addUrl('https://alepax.com/lab/', null);
     if (about) addUrl('https://alepax.com/about/', day);
     addUrl('https://alepax.com/AI_Engineering_Handbook/', null);
     outputs['sitemap.xml'] = sm;
   }
   return {
     outputs,
-    stats: { valid: valid.length, invalid, draft, home: home.length, archive: valid.length, projects: projects.length, logs: logNodes.length },
+    stats: { valid: valid.length, invalid, draft, cards: cards.products.reduce((n, p) => n + p.shipped.length, cards.lab.length), archive: valid.length, projects: projects.length, logs: logNodes.length },
     warnings,
   };
 }
@@ -574,7 +583,7 @@ function main() {
     return;
   }
   writeOutputs(ROOT_DEFAULT, outputs);
-  console.log(`build-log: ${s.valid} valid, ${s.invalid} invalid, ${s.draft} draft; home ${s.home}, archive ${s.archive}; nodes ${s.projects}+${s.logs}`);
+  console.log(`build-log: ${s.valid} valid, ${s.invalid} invalid, ${s.draft} draft; cards ${s.cards}, archive ${s.archive}; nodes ${s.projects}+${s.logs}`);
   if (s.invalid) { console.log(`build-log: ${s.invalid} invalid entr${s.invalid === 1 ? 'y' : 'ies'}; failing`); process.exit(1); }
 }
 

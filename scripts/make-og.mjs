@@ -8,10 +8,11 @@ import { loadPlaywright, startStaticServer, launchChromium } from './lib/playwri
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX = 61440;
 const PAGES = [
-	['home', 'Applied AI, math and 3D, built in public'],
-	['about', 'Industrial IT & MES Consultant\nBuilding in applied AI and 3D', { kicker: false }],
+	['home', 'I build practical AI tools.\nMy day job is factory-floor software.', { kicker: false }],
+	['about', 'I work where the factory floor\nmeets software.', { kicker: false }],
 	['log', 'Practice log'],
-	['work', 'Work'],
+	['work', 'OpenHorizon and what comes next'],
+	['lab', 'Math in real life'],
 ];
 
 const { server, base } = await startStaticServer(ROOT);

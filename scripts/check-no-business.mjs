@@ -2,9 +2,9 @@
 // Guard: fails if commercial/ad terms or the reserved sub-project segment
 // appear in the shipped repo. Terms are assembled from parts so this file
 // does not contain them literally. Also checks version agreement, the
-// reserved-section flags in site.config.json, external hosts in shipped
+// section flags in site.config.json, external hosts in shipped
 // .html/.css/.js files, log entry validity, build-log freshness, and the
-// admin/ host allowlist, and that graph chunks load only behind a user action.
+// admin/ host allowlist, and that Three.js loads only behind a user action.
 // Node >= 18, no dependencies.
 
 import { readdir, readFile } from 'node:fs/promises';
@@ -136,9 +136,10 @@ try {
   if (config.threeDWork !== false) {
     failures.push('site.config.json: threeDWork must be exactly false');
   }
-  if (config.lab !== false) {
-    failures.push('site.config.json: lab must be exactly false');
-  }
+  // The Lab exists only when it has cards: flag, page and data must agree.
+  const labCards = JSON.parse(await readFile(join(root, 'data', 'cards.json'), 'utf8')).lab.length > 0;
+  if (config.lab !== labCards) failures.push(`site.config.json: lab must be ${labCards}, because data/cards.json has ${labCards ? '' : 'no '}lab cards`);
+  if (existsSync(join(root, 'lab', 'index.html')) !== labCards) failures.push(labCards ? 'lab/index.html is missing: run the build' : 'lab/index.html must be deleted while there are no lab cards');
 } catch (e) {
   failures.push(`site.config.json: cannot read or parse (${e.message})`);
 }
@@ -156,7 +157,8 @@ try {
 }
 
 // Footer version check on every generated page. Core pages must exist; work/*/index.html is optional.
-const CORE_PAGES = ['index.html', 'about/index.html', 'log/index.html'];
+const CORE_PAGES = ['index.html', 'work/index.html', 'about/index.html', 'log/index.html'];
+if (existsSync(join(root, 'lab', 'index.html'))) CORE_PAGES.push('lab/index.html');
 let workPages = [];
 try {
   const dirs = await readdir(join(root, 'work'), { withFileTypes: true });
@@ -188,7 +190,9 @@ const JS_GZIP_BUDGET = 12288;
 const JS_RAW_WARN = 24000;
 try {
   const parts = [];
-  for (const f of ['assets/js/site.js', 'assets/js/graph-layout.js', 'assets/js/graph-scene.js']) {
+  // Every first-party script, as if one page used them all.
+  const files = ['assets/js/site.js', 'assets/js/map.js', 'assets/js/motion.js'];
+  for (const f of files) {
     parts.push(await readFile(join(root, f), 'utf8'));
   }
   const html = await readFile(join(root, 'index.html'), 'utf8');
@@ -216,9 +220,9 @@ try {
 }
 
 // Load gate (8): per page, no chunk may load without a user action. index.html must
-// not reference the graph chunks at all; assets/js/site.js may reference them only on
+// not reference Three.js at all; assets/js/map.js may reference it only on
 // a line carrying the /* user-action-load */ marker.
-const LAZY_REFS = ['graph-scene.js', 'three.module'];
+const LAZY_REFS = ['three.module'];
 const LAZY_MARKER = '/* user-action-load */';
 try {
   const html = await readFile(join(root, 'index.html'), 'utf8');
@@ -227,17 +231,17 @@ try {
       failures.push(`user-action load: index.html references ${ref}; chunks may load only after a user action`);
     }
   }
-  const siteJs = await readFile(join(root, 'assets', 'js', 'site.js'), 'utf8');
+  const siteJs = await readFile(join(root, 'assets', 'js', 'map.js'), 'utf8');
   let refLines = 0;
   siteJs.split(/\r?\n/).forEach((line, i) => {
     if (!LAZY_REFS.some((ref) => line.includes(ref))) return;
     refLines++;
     if (!line.includes(LAZY_MARKER)) {
-      failures.push(`user-action load: assets/js/site.js line ${i + 1} references a lazy chunk without ${LAZY_MARKER}`);
+      failures.push(`user-action load: assets/js/map.js line ${i + 1} references a lazy chunk without ${LAZY_MARKER}`);
     }
   });
   if (refLines === 0) {
-    failures.push('user-action load: assets/js/site.js has no reference to graph-scene.js or three.module (graph not wired)');
+    failures.push('user-action load: assets/js/map.js has no reference to three.module (map not wired)');
   }
 } catch (e) {
   failures.push(`user-action load: cannot read sources (${e.message})`);
@@ -263,6 +267,14 @@ try {
   }
 } catch (e) {
   failures.push(`content/log: cannot read (${e.message})`);
+}
+
+// Wording (9): no generated page may state a number of years or job-seeking phrases.
+const WORDING = /\b(?:\d+\s*\+?|ten|fifteen|twenty|thirty)[\s-]+years\b|open to work|for hire|job search|looking for (?:a )?(?:job|work|role)/i;
+for (const page of [...CORE_PAGES, ...workPages, 'feed.xml']) {
+  if (!existsSync(join(root, page))) continue;
+  const hit = WORDING.exec(await readFile(join(root, page), 'utf8'));
+  if (hit) failures.push(`${page}: wording not allowed: "${hit[0]}"`);
 }
 
 // Build freshness (7): generated log outputs must match a fresh build.
