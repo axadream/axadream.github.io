@@ -108,7 +108,7 @@ test('front matter parse failures throw', () => {
 
 function tempRoot(files, config) {
   const root = mkdtempSync(join(tmpdir(), 'build-log-'));
-  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'data/cards.json', 'assets/js/motion.js', 'assets/work/oh-list.webp', 'assets/work/oh-update.webp']) {
+  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'data/cards.json', 'assets/js/motion.js', 'assets/work/oh-summary.webp', 'assets/work/oh-list.webp', 'assets/work/oh-update.webp']) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));
   }
@@ -142,7 +142,7 @@ test('build: numbering, escaping, counts, --check round-trip', () => {
     assert.ok(!/log-ep\d/.test(home));
     assert.ok(!r.outputs['index.html'].includes('log-row'), 'no log rows on Home');
 
-    assert.deepEqual(outOfDate(root, r.outputs).sort(), ['data/nodes.json', 'feed.xml', 'index.html', 'lab/index.html', 'log/index.html', 'work/index.html']);
+    assert.deepEqual(outOfDate(root, r.outputs).sort(), ['data/nodes.json', 'feed.xml', 'index.html', 'log/index.html', 'work/index.html']);
     writeOutputs(root, r.outputs);
     assert.deepEqual(outOfDate(root, build({ root }).outputs), []);
     writeFileSync(join(root, 'data', 'nodes.json'), '[]\n');
@@ -187,7 +187,6 @@ test('build: production handbook_base links L0-028 and adds the Handbook button'
       assert.ok(out.includes('href="https://alepax.com/AI_Engineering_Handbook/#l0-028"'));
       assert.ok(out.includes('<li><a href="https://alepax.com/AI_Engineering_Handbook/">Handbook</a></li>'));
     }
-    assert.ok(r.outputs['lab/index.html'].includes('href="https://alepax.com/AI_Engineering_Handbook/">Read the Handbook</a>'));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -222,11 +221,11 @@ test('about page, home JSON-LD and content/about.md share one jobTitle', () => {
   assert.ok(readFileSync(join(repo, 'index.html'), 'utf8').includes(ld));
 });
 
-test('sitemap.xml lists exactly 6 URLs, without the unlinked log', () => {
+test('sitemap.xml lists exactly 5 URLs, without the unlinked log', () => {
   const sm = readFileSync(join(repo, 'sitemap.xml'), 'utf8');
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 6, locs.join(' '));
-  for (const p of ['work/', 'lab/']) assert.ok(locs.includes(`https://alepax.com/${p}`), p);
+  assert.equal(locs.length, 5, locs.join(' '));
+  assert.ok(locs.includes('https://alepax.com/work/'));
   assert.ok(!locs.includes('https://alepax.com/log/'), 'the archive is noindex');
   assert.ok(locs.includes('https://alepax.com/about/'));
   assert.ok(locs.includes('https://alepax.com/AI_Engineering_Handbook/'));
@@ -236,7 +235,7 @@ test('sitemap.xml lists exactly 6 URLs, without the unlinked log', () => {
 test('the log archive is noindex and no other page links to it', () => {
   const read = (p) => readFileSync(join(repo, p), 'utf8');
   assert.ok(read('log/index.html').includes('<meta name="robots" content="noindex">'));
-  for (const p of ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html']) {
+  for (const p of ['index.html', 'work/index.html', 'about/index.html']) {
     assert.doesNotMatch(read(p), /href="[^"]*(\/log\/|#log|feed\.xml)/, p);
     assert.ok(!read(p).includes('noindex'), `${p} stays indexable`);
   }

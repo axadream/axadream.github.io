@@ -57,90 +57,32 @@ function decibels(c, p) {
   write(c, 'jet engine', right, 168, COLOR.dim, 11, 'right');
 }
 
-// AI: RAG looks things up first, then answers from what it found.
-function rag(c, p) {
-  const steps = ['Question', 'Search', 'Sources', 'Answer'];
-  const notes = ['You ask something', 'Find matching notes',
-                 'Keep the best ones', 'Reply, with sources'];
-  const x = (i) => 43 + i * 78;
-  const at = part(p, 0.05, 0.85) * 3;     // position of the moving dot, 0 to 3
-  const current = Math.floor(at + 0.001);
-  line(c, x(0), 80, x(3), 80, COLOR.line, 2);
-  line(c, x(0), 80, x(at), 80, COLOR.ai, 2);
-  steps.forEach((name, i) => {
-    const reached = i <= current;
-    c.beginPath();
-    c.arc(x(i), 80, 15, 0, Math.PI * 2);
-    c.fillStyle = reached ? COLOR.ai : COLOR.bg;
-    c.fill();
-    c.strokeStyle = reached ? COLOR.ai : COLOR.line;
-    c.lineWidth = 2;
-    c.stroke();
-    write(c, String(i + 1), x(i), 84.5, reached ? COLOR.bg : COLOR.dim, 13, 'center');
-    write(c, name, x(i), 116, reached ? COLOR.text : COLOR.dim, 12, 'center');
-  });
-  c.beginPath();
-  c.arc(x(at), 80, 4, 0, Math.PI * 2);
-  c.fillStyle = COLOR.text;
-  if (at < 3) c.fill();
-  write(c, notes[current], 160, 152, COLOR.ai, 13, 'center');
-}
-
-// 3D: a cube turned with sine and cosine, then flattened onto the screen.
-function cube(c, p) {
-  const angle = p * Math.PI * 2;          // one full turn, so the loop is smooth
-  const tilt = 0.5;
-  const points = [];
-  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) {
-    const x1 = x * Math.cos(angle) + z * Math.sin(angle);   // turn left-right
-    const z1 = z * Math.cos(angle) - x * Math.sin(angle);
-    const y1 = y * Math.cos(tilt) - z1 * Math.sin(tilt);    // tilt towards us
-    const z2 = z1 * Math.cos(tilt) + y * Math.sin(tilt);
-    const scale = 190 / (z2 + 5);                           // far = smaller
-    points.push({ x: 160 + x1 * scale, y: 90 + y1 * scale, z: z2 });
-  }
-  // Two corners share an edge when their numbers differ by exactly 1, 2 or 4.
-  for (let a = 0; a < 8; a++) for (const step of [1, 2, 4]) {
-    const b = a ^ step;
-    if (a > b) continue;
-    c.globalAlpha = points[a].z + points[b].z > 0.6 ? 0.4 : 1;   // back edges are faint
-    line(c, points[a].x, points[a].y, points[b].x, points[b].y, COLOR.d3, 2.5);
-  }
-  c.globalAlpha = 1;
-  for (const q of points) {
-    c.beginPath();
-    c.arc(q.x, q.y, 3.5, 0, Math.PI * 2);
-    c.fillStyle = COLOR.text;
-    c.fill();
-  }
-}
-
-// WORK: a long article is read, then three short summary lines appear.
-function summary(c, p) {
-  const read = part(p, 0, 0.45);
-  write(c, 'Long article', 24, 26, COLOR.dim, 12);
-  for (let i = 0; i < 10; i++) {
-    const done = i < read * 10;
-    line(c, 26, 42 + i * 13, i % 4 === 3 ? 92 : 130, 42 + i * 13, done ? COLOR.dim : COLOR.line, 4);
-  }
-  const arrow = part(p, 0.4, 0.55);
-  if (arrow > 0) {
-    line(c, 146, 100, 146 + 22 * arrow, 100, COLOR.ai, 2);
-    if (arrow === 1) { line(c, 168, 100, 162, 94, COLOR.ai); line(c, 168, 100, 162, 106, COLOR.ai); }
-  }
-  write(c, 'Short summary', 186, 58, arrow === 1 ? COLOR.text : COLOR.dim, 12);
-  [104, 88, 60].forEach((width, i) => {
-    const grow = part(p, 0.55 + i * 0.1, 0.65 + i * 0.1);
-    if (grow > 0) line(c, 188, 80 + i * 18, 188 + width * grow, 80 + i * 18, COLOR.ai, 6);
-  });
+// MATH: the speed of a car from its skid marks. Speed grows with the square root of the length.
+function skid(c, p) {
+  const GRIP = 0.7;                       // dry road, a typical value
+  const speed = (metres) => Math.sqrt(2 * GRIP * 9.81 * metres) * 3.6;   // in km/h
+  const lane = (y, metres, now) => {      // one car sliding to a stop
+    const x = 24 + now * metres * 3.2;    // 3.2 pixels for each metre
+    line(c, 24, y + 12, 300, y + 12, COLOR.line, 1);
+    if (now > 0) {
+      line(c, 24, y + 8, x, y + 8, COLOR.math, 3);
+      c.fillStyle = COLOR.text;           // the car: body, roof, wheels
+      c.fillRect(x, y - 4, 34, 10);
+      c.fillRect(x + 8, y - 11, 16, 8);
+      c.fillStyle = COLOR.dim;
+      for (const wheel of [8, 26]) { c.beginPath(); c.arc(x + wheel, y + 8, 4, 0, Math.PI * 2); c.fill(); }
+    }
+    if (now === 1) write(c, `${metres} m of marks: ${Math.round(speed(metres))} km/h`, 24, y - 18, COLOR.text, 13);
+  };
+  lane(50, 15, part(p, 0.05, 0.3));
+  lane(116, 60, part(p, 0.35, 0.75));
+  if (p > 0.82) write(c, '4 \u00d7 longer marks, only 2 \u00d7 the speed', 160, 162, COLOR.math, 14, 'center');
 }
 
 // name: function, length in seconds, and which moment to show as the still image
 const MOTIONS = {
   decibels: { draw: decibels, seconds: 6, still: 1 },
-  rag:      { draw: rag,      seconds: 6, still: 1 },
-  cube:     { draw: cube,     seconds: 8, still: 0.09 },
-  summary:  { draw: summary,  seconds: 5, still: 1 },
+  skid:     { draw: skid,     seconds: 7, still: 1 },
 };
 
 // ---------- the player ----------

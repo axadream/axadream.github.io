@@ -121,7 +121,19 @@ ${mediaHtml(c, 'f-title')}
 `;
 }
 
-export const homeLab = (data) => `<div class="tiles">\n${data.lab.slice(0, 3).map((c) => labCard(c, 'h3', false)).join('')}</div>\n`;
+/** Home: the Lab section. Empty while data.lab is empty, so nothing about the Lab is shown. */
+export const homeLab = (data) => (data.lab.length ? `<section class="wrap block" aria-labelledby="lab-title">
+<div class="block-head">
+<h2 id="lab-title">Math in real life</h2>
+<a class="more" href="/lab/">Open the Lab</a>
+</div>
+<div class="tiles">
+${data.lab.slice(0, 3).map((c) => labCard(c, 'h3', false)).join('')}</div>
+</section>
+` : '');
+
+/** Navigation item for the Lab; appears with the first card. */
+export const labNav = (data) => (data.lab.length ? '        <li><a href="/lab/">Lab</a></li>\n' : '');
 
 export const homeNext = (data) => `<ul>\n${data.next.map((n) => `<li class="k-${n.track}"><p><strong>${esc(n.title)}</strong> <span>${esc(n.text)}</span></p></li>\n`).join('')}</ul>\n`;
 
@@ -158,21 +170,15 @@ ${products}<section class="planned" aria-labelledby="planned-title">
 `;
 }
 
-export function labMain(data, handbook) {
+export function labMain(data) {
   return `<main id="main" class="wrap page">
 <section>
-<h1>Lab</h1>
-<p class="lead">One idea per card. Press Play to see it move, then open the details to see how it works.</p>
+<h1>Math in real life</h1>
+<p class="lead">Math I learned, shown in real situations. Press Play to see it move, then open the details to see the calculation.</p>
 </section>
 <section class="tiles" aria-label="Lab cards">
 ${data.lab.map((c) => labCard(c, 'h2', true)).join('')}</section>
-<section class="tile band" aria-labelledby="hb-title">
-<div>
-<h2 id="hb-title">AI Engineering Handbook</h2>
-<p>My open study notes on building with AI, from the basics up. Free to read and reuse (CC BY 4.0).</p>
-</div>
-<p class="links"><a class="btn btn-primary" href="${esc(handbook)}">Read the Handbook</a><a class="btn btn-secondary" href="https://github.com/axadream/axadream.github.io/blob/main/assets/js/motion.js" rel="noopener">See the animation code</a></p>
-</section>
+<p><a class="more" href="https://github.com/axadream/axadream.github.io/blob/main/assets/js/motion.js" rel="noopener">See the animation code</a></p>
 </main>
 `;
 }

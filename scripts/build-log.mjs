@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadCards, homeFeature, homeLab, homeNext, workMain, labMain } from './cards.mjs';
+import { loadCards, homeFeature, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
 
 const NODE_COUNT = 12;
 const LABEL_MAX = 60;
@@ -387,6 +387,13 @@ ${step('Listen', 'Find out what production really needs.')}${step('Specify', 'Wr
 <div><dt>Learning now</dt><dd>AI engineering, math, 3D</dd></div>
 </dl>
 </section>
+<section class="tile band" aria-labelledby="hb-title">
+<div>
+<h2 id="hb-title">My AI engineering notes</h2>
+<p>I add a card only when I have proved the idea with my own code. It starts with Python basics and grows as I learn. Free to read and reuse.</p>
+</div>
+<p class="links"><a class="btn btn-secondary" href="https://alepax.com/AI_Engineering_Handbook/">Read my notes</a></p>
+</section>
 </main>
 
 ${footer}
@@ -397,6 +404,9 @@ ${footer}
 `;
 }
 
+/** motion.js is loaded only on a page that has an animation. */
+const motionTag = (html) => (html.includes('class="motion"') ? '<script src="/assets/js/motion.js" defer></script>\n' : '');
+
 /** /work/ and /lab/: shared chrome around the card pages from cards.mjs. */
 function cardPage(index, version, { path, title, desc, image, main }) {
   const { head, footer } = chrome(index, version, { current: path });
@@ -404,8 +414,7 @@ function cardPage(index, version, { path, title, desc, image, main }) {
 ${footer}
 
 <script type="module" src="/assets/js/site.js"></script>
-<script src="/assets/js/motion.js" defer></script>
-</body>
+${motionTag(main)}</body>
 </html>
 `;
 }
@@ -495,7 +504,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
   const aboutPath = join(root, 'content', 'about.md');
   const about = existsSync(aboutPath) ? parseAbout(readFileSync(aboutPath, 'utf8')) : null;
   let home = index;
-  for (const [name, html] of [['feature', homeFeature(cards)], ['lab', homeLab(cards)], ['next', homeNext(cards)]]) {
+  for (const [name, html] of [['feature', homeFeature(cards)], ['lab', homeLab(cards)], ['next', homeNext(cards)], ['labnav', labNav(cards)], ['motion', motionTag(homeFeature(cards) + homeLab(cards))]]) {
     const [from, to] = between(home, `<!-- ${name}:start -->\n`, `<!-- ${name}:end -->`);
     home = home.slice(0, from) + html + home.slice(to);
   }
@@ -507,14 +516,14 @@ export function build({ root = ROOT_DEFAULT } = {}) {
 
   const outputs = {
     'index.html': home,
-    'work/index.html': cardPage(index, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
-    'lab/index.html': cardPage(index, version, { path: '/lab/', title: 'Lab by Alex Pintea', desc: 'AI, math and 3D ideas explained in small cards that move, each with a look under the hood.', image: 'og-lab.png', main: labMain(cards, base || 'https://alepax.com/AI_Engineering_Handbook/') }),
-    'log/index.html': archiveHtml(index, valid, base, version),
+    'work/index.html': cardPage(home, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
+    ...(cards.lab.length ? { 'lab/index.html': cardPage(home, version, { path: '/lab/', title: 'Lab by Alex Pintea', desc: 'Math in real life: small cards that move, each with the calculation behind it.', image: 'og-lab.png', main: labMain(cards) }) } : {}),
+    'log/index.html': archiveHtml(home, valid, base, version),
     'feed.xml': feedXml(valid),
     'data/nodes.json': '[\n' + nodes.map((n) => '  ' + JSON.stringify(n)).join(',\n') + '\n]\n',
   };
   const smPath = join(root, 'sitemap.xml');
-  if (about) outputs['about/index.html'] = aboutHtml(index, about, version);
+  if (about) outputs['about/index.html'] = aboutHtml(home, about, version);
   if (existsSync(smPath)) {
     let sm = readFileSync(smPath, 'utf8').replace(/\r\n/g, '\n');
     const day = valid.length ? valid[valid.length - 1].date : null;
@@ -527,7 +536,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
     };
     sm = sm.replace(/  <url>\s*<loc>https:\/\/alepax\.com\/log\/<\/loc>[\s\S]*?<\/url>\n/, ''); // the archive is noindex
     addUrl('https://alepax.com/work/', null);
-    addUrl('https://alepax.com/lab/', null);
+    if (cards.lab.length) addUrl('https://alepax.com/lab/', null);
     if (about) addUrl('https://alepax.com/about/', day);
     addUrl('https://alepax.com/AI_Engineering_Handbook/', null);
     outputs['sitemap.xml'] = sm;

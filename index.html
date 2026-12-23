@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alex Pintea: practical AI tools and factory-floor software</title>
-<meta name="description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools and explains what he learns in small interactive cards.">
+<meta name="description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools, such as the OpenHorizon news reader.">
 <link rel="canonical" href="https://alepax.com/">
 <meta name="theme-color" content="#0E1116" id="tc">
 <meta name="color-scheme" content="dark">
@@ -12,14 +12,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Alex Pintea">
 <meta property="og:title" content="Alex Pintea: practical AI tools and factory-floor software">
-<meta property="og:description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools and explains what he learns in small interactive cards.">
+<meta property="og:description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools, such as the OpenHorizon news reader.">
 <meta property="og:url" content="https://alepax.com/">
 <meta property="og:image" content="https://alepax.com/assets/img/og-home.png?v=2.0.0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Alex Pintea: practical AI tools and factory-floor software">
-<meta name="twitter:description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools and explains what he learns in small interactive cards.">
+<meta name="twitter:description" content="Alex Pintea is an MES consultant in automotive manufacturing who builds practical AI tools, such as the OpenHorizon news reader.">
 <meta name="twitter:image" content="https://alepax.com/assets/img/og-home.png?v=2.0.0">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="32x32">
@@ -39,7 +39,8 @@
     <nav aria-label="Primary">
       <ul class="nav-list">
         <li><a href="/work/">Work</a></li>
-        <li><a href="/lab/">Lab</a></li>
+<!-- labnav:start -->
+<!-- labnav:end -->
         <li><a href="/about/">About</a></li>
       </ul>
     </nav>
@@ -62,7 +63,7 @@
     </div>
 <!-- feature:start -->
 <article class="tile" aria-labelledby="f-title">
-<div class="motion" data-motion="summary"><canvas role="img" aria-label="Animation: a long article becomes three short summary lines"></canvas><button type="button" aria-describedby="f-title">Play</button></div>
+<img class="feature-shot" src="/assets/work/oh-summary.webp" width="780" height="520" loading="lazy" decoding="async" alt="OpenHorizon summary panel on a phone, showing a short summary of a sample article">
 <div class="tile-body">
 <span class="kicker">Recently shipped in OpenHorizon</span>
 <h2 id="f-title">Short AI summaries of long articles</h2>
@@ -73,47 +74,15 @@
 <!-- feature:end -->
   </section>
 
-  <section class="wrap block" aria-labelledby="lab-title">
-    <div class="block-head">
-      <h2 id="lab-title">Ideas I learned, made visible</h2>
-      <a class="more" href="/lab/">Open the Lab</a>
-    </div>
 <!-- lab:start -->
-<div class="tiles">
-<article class="tile" aria-labelledby="c-rag">
-<div class="motion" data-motion="rag"><canvas role="img" aria-label="Animation: four steps light up in order: question, search, sources, answer"></canvas><button type="button" aria-describedby="c-rag">Play</button></div>
-<div class="tile-body">
-<span class="kicker k-ai">AI, RAG</span>
-<h3 id="c-rag">How an AI answers from your documents</h3>
-<p>It searches your notes first, then writes the answer from what it found.</p>
-</div>
-</article>
-<article class="tile" aria-labelledby="c-decibels">
-<div class="motion" data-motion="decibels"><canvas role="img" aria-label="Animation: sound power shoots up while the decibel line climbs evenly from 30 to 140"></canvas><button type="button" aria-describedby="c-decibels">Play</button></div>
-<div class="tile-body">
-<span class="kicker k-math">Math, logarithms</span>
-<h3 id="c-decibels">Why sound is measured in decibels</h3>
-<p>A jet engine&#39;s sound carries billions of times more power than a whisper&#39;s. Logarithms make that range readable.</p>
-</div>
-</article>
-<article class="tile" aria-labelledby="c-cube">
-<div class="motion" data-motion="cube"><canvas role="img" aria-label="Animation: a wireframe cube turning"></canvas><button type="button" aria-describedby="c-cube">Play</button></div>
-<div class="tile-body">
-<span class="kicker k-3d">3D, basics</span>
-<h3 id="c-cube">How a flat screen shows a 3D cube</h3>
-<p>Turn each corner, then draw the far corners closer to the centre. Your eye does the rest.</p>
-</div>
-</article>
-</div>
 <!-- lab:end -->
-  </section>
 
   <section class="wrap block next" aria-labelledby="next-title">
     <h2 id="next-title">Coming next</h2>
 <!-- next:start -->
 <ul>
-<li class="k-ai"><p><strong>A RAG or agent app,</strong> <span>with tests that measure how good its answers are.</span></p></li>
-<li class="k-math"><p><strong>More math drills,</strong> <span>each with its own Python file and chart.</span></p></li>
+<li class="k-ai"><p><strong>My next AI app,</strong> <span>with tests that measure how good its answers are.</span></p></li>
+<li class="k-math"><p><strong>Math in real life:</strong> <span>short animated cards, each with its own Python file.</span></p></li>
 <li class="k-3d"><p><strong>My first Three.js scene,</strong> <span>live in the page.</span></p></li>
 </ul>
 <!-- next:end -->
@@ -133,6 +102,7 @@
 </footer>
 
 <script type="module" src="/assets/js/site.js"></script>
-<script src="/assets/js/motion.js" defer></script>
+<!-- motion:start -->
+<!-- motion:end -->
 </body>
 </html>

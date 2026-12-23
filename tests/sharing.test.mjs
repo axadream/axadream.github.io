@@ -12,7 +12,7 @@ const IMG_BASE = 'https://alepax.com/assets/img/';
 const FEED_URL = 'https://alepax.com/feed.xml';
 
 function pages() {
-  const list = ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html', 'log/index.html'];
+  const list = ['index.html', 'work/index.html', 'about/index.html', 'log/index.html'];
   const work = join(repo, 'work');
   if (existsSync(work)) {
     for (const d of readdirSync(work)) {

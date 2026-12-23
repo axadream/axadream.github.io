@@ -36,7 +36,8 @@
     <nav aria-label="Primary">
       <ul class="nav-list">
         <li><a href="/work/" aria-current="page">Work</a></li>
-        <li><a href="/lab/">Lab</a></li>
+<!-- labnav:start -->
+<!-- labnav:end -->
         <li><a href="/about/">About</a></li>
       </ul>
     </nav>
@@ -68,12 +69,12 @@
 <h2 id="s-oh">Recently shipped</h2>
 <div class="features">
 <article class="tile feature" id="summaries" aria-labelledby="f-summaries">
-<div class="motion" data-motion="summary"><canvas role="img" aria-label="Animation: a long article becomes three short summary lines"></canvas><button type="button" aria-describedby="f-summaries">Play</button></div>
+<img class="feature-shot" src="/assets/work/oh-summary.webp" width="780" height="520" loading="lazy" decoding="async" alt="OpenHorizon summary panel on a phone, showing a short summary of a sample article">
 <div class="tile-body">
 <time datetime="2026-11-11">11 November 2026</time>
 <h3 id="f-summaries">Short AI summaries of long articles</h3>
 <p>Get the point of a long article first, then decide whether to read it.</p>
-<details class="hood"><summary>Under the hood</summary><p>It uses the browser&#39;s own model first, then a small model you can switch on, then an offline summarizer.</p><p><a href="https://github.com/axadream/OpenHorizon" rel="noopener">See the code</a></p></details>
+<details class="hood"><summary>Under the hood</summary><p>It uses the browser&#39;s own model first, then a small model you can switch on, then an offline summarizer. The picture shows the offline summarizer, which picks the key sentences without a model.</p><p><a href="https://github.com/axadream/OpenHorizon" rel="noopener">See the code</a></p></details>
 </div>
 </article>
 <article class="tile feature" id="list" aria-labelledby="f-list">
@@ -116,6 +117,5 @@
 </footer>
 
 <script type="module" src="/assets/js/site.js"></script>
-<script src="/assets/js/motion.js" defer></script>
 </body>
 </html>

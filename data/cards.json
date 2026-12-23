@@ -32,9 +32,9 @@
           "date": "2026-11-11",
           "title": "Short AI summaries of long articles",
           "why": "Get the point of a long article first, then decide whether to read it.",
-          "motion": "summary",
-          "alt": "Animation: a long article becomes three short summary lines",
-          "how": "It uses the browser's own model first, then a small model you can switch on, then an offline summarizer.",
+          "image": "/assets/work/oh-summary.webp",
+          "alt": "OpenHorizon summary panel on a phone, showing a short summary of a sample article",
+          "how": "It uses the browser's own model first, then a small model you can switch on, then an offline summarizer. The picture shows the offline summarizer, which picks the key sentences without a model.",
           "code": "https://github.com/axadream/OpenHorizon"
         },
         {
@@ -64,48 +64,17 @@
     "title": "Next: a RAG or agent app",
     "text": "I will publish its test results next to the app, so you can see how often it answers well and where it fails."
   },
-  "lab": [
-    {
-      "id": "rag",
-      "track": "ai",
-      "label": "AI, RAG",
-      "title": "How an AI answers from your documents",
-      "why": "It searches your notes first, then writes the answer from what it found.",
-      "motion": "rag",
-      "alt": "Animation: four steps light up in order: question, search, sources, answer",
-      "how": "RAG means retrieval-augmented generation: find matching text, then give it to the model with the question."
-    },
-    {
-      "id": "decibels",
-      "track": "math",
-      "label": "Math, logarithms",
-      "title": "Why sound is measured in decibels",
-      "why": "A jet engine's sound carries billions of times more power than a whisper's. Logarithms make that range readable.",
-      "motion": "decibels",
-      "alt": "Animation: sound power shoots up while the decibel line climbs evenly from 30 to 140",
-      "how": "Each step multiplies power by 10 but adds only 10 dB: dB = 10 × log10(power ratio)."
-    },
-    {
-      "id": "cube",
-      "track": "3d",
-      "label": "3D, basics",
-      "title": "How a flat screen shows a 3D cube",
-      "why": "Turn each corner, then draw the far corners closer to the centre. Your eye does the rest.",
-      "motion": "cube",
-      "alt": "Animation: a wireframe cube turning",
-      "how": "Sine and cosine turn the points, then dividing by distance makes far things smaller. Plain JavaScript, no 3D library."
-    }
-  ],
+  "lab": [],
   "next": [
     {
       "track": "ai",
-      "title": "A RAG or agent app,",
+      "title": "My next AI app,",
       "text": "with tests that measure how good its answers are."
     },
     {
       "track": "math",
-      "title": "More math drills,",
-      "text": "each with its own Python file and chart."
+      "title": "Math in real life:",
+      "text": "short animated cards, each with its own Python file."
     },
     {
       "track": "3d",

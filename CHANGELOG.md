@@ -8,7 +8,9 @@ All notable changes to this site are documented here. The format follows
 
 ### Added
 
-- Redesign, version 2: a new Home, `/work/` and `/lab/` pages, and a rewritten `/about/`.
+- Redesign, version 2: a new Home, a `/work/` page and a rewritten `/about/`.
+- A Lab page for math in real life. It is ready but hidden, and appears with its first card.
+- About links to the AI engineering notes.
 - `data/cards.json` holds every card; `scripts/cards.mjs` checks and renders it. A missing field, a leftover [placeholder] or an unknown animation stops the build.
 - `assets/js/motion.js`: small canvas animations without a library. They play on hover, or with the Play button; with reduced motion only the button plays them.
 - The guard also rejects a number of years and job-seeking wording on generated pages.
@@ -16,8 +18,8 @@ All notable changes to this site are documented here. The format follows
 ### Changed
 
 - The practice log is no longer linked, is marked noindex and left the sitemap. `/log/` and `/feed.xml` stay online.
-- Navigation is Work, Lab, About. The footer has GitHub, LinkedIn and Email on every page.
-- Lighthouse checks `/work/` and `/lab/` instead of `/log/`, because a noindex page cannot pass its SEO check.
+- Navigation is Work and About. The footer has GitHub, LinkedIn and Email on every page.
+- Lighthouse checks `/work/` instead of `/log/`, because a noindex page cannot pass its SEO check.
 - The JavaScript budget counts `motion.js`, and `graph-scene.js` only when a page contains the 3D map.
 - Sharing images regenerated; `og-lab.png` is new.
 

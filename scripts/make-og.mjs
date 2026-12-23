@@ -12,7 +12,7 @@ const PAGES = [
 	['about', 'I work where the factory floor\nmeets software.', { kicker: false }],
 	['log', 'Practice log'],
 	['work', 'OpenHorizon and what comes next'],
-	['lab', 'AI, math and 3D ideas that move'],
+	['lab', 'Math in real life'],
 ];
 
 const { server, base } = await startStaticServer(ROOT);

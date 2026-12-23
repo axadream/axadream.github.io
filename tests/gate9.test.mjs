@@ -26,7 +26,7 @@ test('site.js: reload failure path is wired and user-action-load marker appears 
 
 test('shipped pages contain no double-encoded characters', () => {
   const bad = /â€|Â[·©]/;
-  for (const p of ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html', 'log/index.html']) {
+  for (const p of ['index.html', 'work/index.html', 'about/index.html', 'log/index.html']) {
     assert.ok(!bad.test(read(p)), p + ' has mojibake');
   }
 });

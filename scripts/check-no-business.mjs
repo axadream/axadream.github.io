@@ -136,9 +136,10 @@ try {
   if (config.threeDWork !== false) {
     failures.push('site.config.json: threeDWork must be exactly false');
   }
-  if (config.lab !== true) {
-    failures.push('site.config.json: lab must be exactly true (the Lab is live since 2.0.0)');
-  }
+  // The Lab exists only when it has cards: flag, page and data must agree.
+  const labCards = JSON.parse(await readFile(join(root, 'data', 'cards.json'), 'utf8')).lab.length > 0;
+  if (config.lab !== labCards) failures.push(`site.config.json: lab must be ${labCards}, because data/cards.json has ${labCards ? '' : 'no '}lab cards`);
+  if (existsSync(join(root, 'lab', 'index.html')) !== labCards) failures.push(labCards ? 'lab/index.html is missing: run the build' : 'lab/index.html must be deleted while there are no lab cards');
 } catch (e) {
   failures.push(`site.config.json: cannot read or parse (${e.message})`);
 }
@@ -156,7 +157,8 @@ try {
 }
 
 // Footer version check on every generated page. Core pages must exist; work/*/index.html is optional.
-const CORE_PAGES = ['index.html', 'work/index.html', 'lab/index.html', 'about/index.html', 'log/index.html'];
+const CORE_PAGES = ['index.html', 'work/index.html', 'about/index.html', 'log/index.html'];
+if (existsSync(join(root, 'lab', 'index.html'))) CORE_PAGES.push('lab/index.html');
 let workPages = [];
 try {
   const dirs = await readdir(join(root, 'work'), { withFileTypes: true });

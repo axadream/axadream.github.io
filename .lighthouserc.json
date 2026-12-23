@@ -5,8 +5,7 @@
       "url": [
         "http://localhost/index.html",
         "http://localhost/about/index.html",
-        "http://localhost/work/index.html",
-        "http://localhost/lab/index.html"
+        "http://localhost/work/index.html"
       ],
       "numberOfRuns": 3
     },
