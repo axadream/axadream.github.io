@@ -95,18 +95,18 @@ for (const name of ['manual-no-proof', 'ai-proof']) {
   });
 }
 
-test('user-action load: site.js graph import without the marker fails the guard', () => {
+test('user-action load: map.js Three.js import without the marker fails the guard', () => {
   const dir = makeCopy();
-  // Fixture site.js whose only graph reference lacks the /* user-action-load */ marker.
+  // Fixture map.js whose only Three.js reference lacks the /* user-action-load */ marker.
   writeFileSync(
-    join(dir, 'assets', 'js', 'site.js'),
-    "const graph = () => import('./graph-scene.js');\n",
+    join(dir, 'assets', 'js', 'map.js'),
+    "const three = () => import('../../vendor/three.module.min.js');\n",
     'utf8'
   );
 
   const def = guard(dir);
   assert.equal(def.status, 1, def.stdout + def.stderr);
-  assert.match(def.stdout, /user-action load: assets\/js\/site\.js line 1 .*\/\* user-action-load \*\//);
+  assert.match(def.stdout, /user-action load: assets\/js\/map\.js line 1 .*\/\* user-action-load \*\//);
 });
 
 // Replace the version inside a page's .foot-ver paragraph with 0.0.1 (a stale footer).

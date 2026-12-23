@@ -6,8 +6,8 @@
 //
 // Inputs : content/log/*.md, schema/log-entry.schema.json, data/projects.json, data/cards.json, index.html
 // Also: content/about.md -> about/index.html, sitemap.xml entries, and index.html JSON-LD jobTitle.
-// Outputs: index.html (only the feature, lab and next regions), work/index.html, lab/index.html,
-//          log/index.html (unlinked archive, noindex), feed.xml, data/nodes.json (kept for the future map)
+// Outputs: index.html (only the map, lab and next regions), work/index.html, lab/index.html,
+//          log/index.html (unlinked archive, noindex), feed.xml, data/nodes.json (log data, no page uses it)
 // The cards themselves are checked and rendered in cards.mjs.
 // Schema-invalid entries are reported, skipped, and make the run exit 1. A front matter PARSE failure
 // throws (exit 1, names the file). Drafts are skipped silently.
@@ -16,7 +16,8 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadCards, homeFeature, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
+import { loadCards, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
+import { mapHtml } from './map.mjs';
 
 const NODE_COUNT = 12;
 const LABEL_MAX = 60;
@@ -504,7 +505,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
   const aboutPath = join(root, 'content', 'about.md');
   const about = existsSync(aboutPath) ? parseAbout(readFileSync(aboutPath, 'utf8')) : null;
   let home = index;
-  for (const [name, html] of [['feature', homeFeature(cards)], ['lab', homeLab(cards)], ['next', homeNext(cards)], ['labnav', labNav(cards)], ['motion', motionTag(homeFeature(cards) + homeLab(cards))]]) {
+  for (const [name, html] of [['map', mapHtml(cards)], ['lab', homeLab(cards)], ['next', homeNext(cards)], ['labnav', labNav(cards)], ['motion', motionTag(homeLab(cards))]]) {
     const [from, to] = between(home, `<!-- ${name}:start -->\n`, `<!-- ${name}:end -->`);
     home = home.slice(0, from) + html + home.slice(to);
   }

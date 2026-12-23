@@ -12,7 +12,7 @@ Then open http://localhost:8080/
 
 ## Cards
 
-Every card comes from `data/cards.json`: `shipped` cards show on `/work/` (the first one also on Home), `lab` cards on `/lab/`.
+Every card comes from `data/cards.json`: `shipped` cards show on `/work/` and on the map, `lab` cards on `/lab/`.
 
 The Lab is hidden while `lab` is empty: no page, no menu item, no section on Home.
 
@@ -23,25 +23,16 @@ To add the first Lab card:
 3. Set `"lab": true` in `site.config.json`, and add `"http://localhost/lab/index.html"` to `.lighthouserc.json`.
 4. Run `node scripts/build-log.mjs`, the guard and the tests. They fail if a step was missed.
 
-## The 3D map (parked)
+## The map on Home
 
-The map is not on Home since 2.0.0. Its code (`graph-scene.js`, `graph-layout.js`, the last part of `site.js`) and
-`data/nodes.json` stay for a later release. `tests/graph-regression.mjs` needs the map on Home, so it does not apply until then.
-
-## Debugging motion
-
-- Add `?motion=force` on localhost or 127.0.0.1 to run the hero graph even when
-  prefers-reduced-motion is set. Ignored on any other host. `?motion=reduce` on the
-  same hosts forces the reduced-motion path for testing.
-- With reduced motion the graph stays still after Play and `#graph-label` says so; drag still works.
-- The same override exposes `window.__graph` with `positions()`, `energy()` and `fps()`.
-  It is removed when the scene is disposed.
-- Ambient float amplitude, period range and depth wobble are the `AMBIENT_*` constants
-  in the `K` block of `graph-scene.js`.
+- `scripts/map.mjs` builds it from `data/cards.json`: Math in the centre, joined to AI, Coding and 3D. Each shipped feature and each Lab card gets a ball.
+- A Lab card may set `uses` (`ai`, `code`, `3d`; default `code`). Those become its lines. Math and 3D stay rings ("coming next") until a card uses them.
+- `assets/js/map.js` moves it. Play loads Three.js and starts the motion even when the system asks for less motion, because the visitor asked for it. Nothing moves before Play, and Stop ends it.
+- Without JavaScript the balls are plain links.
 
 ## Structure
 
-- `index.html` - Home; the feature, lab and next regions are generated
+- `index.html` - Home; the map, lab and next regions are generated
 - `work/index.html`, and `lab/index.html` once it has cards - generated from `data/cards.json` by `scripts/cards.mjs`
 - `log/index.html` - the old practice log, an unlinked archive with noindex
 - `assets/js/motion.js` - the card animations and their player
@@ -49,9 +40,8 @@ The map is not on Home since 2.0.0. Its code (`graph-scene.js`, `graph-layout.js
 - `content/about.md` - source text and `jobTitle` for /about/ and the home JSON-LD
 - `assets/css/site.css` - styles
 - `assets/js/site.js` - main script
-- `assets/js/graph-scene.js` - lazy-loaded Three.js chunk for the hero graph
-- `assets/js/graph-layout.js` - pure layout functions shared by the SVG poster and the scene
-- `data/nodes.json` - nodes of the hero site graph, see below; `site.config.json` sets `graph.maxNodes`
+- `assets/js/map.js` - the map on Home; loads Three.js on Play
+- `data/nodes.json` - log and project data from the old map; no page uses it now
 - `vendor/three.module.min.js` - Three.js, pinned to 0.170.0
 - `assets/img/` - images and icons
 - `archive/` - legacy pages, marked noindex and disallowed in `robots.txt`
@@ -64,7 +54,6 @@ One object per node: `id`, `type` (`project` or `log`), `label`, `url`.
 - Project: `status` is `released` or `planned`. A released project has `updated` (ISO date, replaces `date`); a planned project has no date and renders as a dim hollow ring labelled `(planned)`. Optional `title` is the short name shown in the graph label.
 - Log: `date` (ISO). The label's text before ` - ` is the short name.
 - `Last update` counts log dates and released projects' `updated` only; node colour tiers (new <= 7 days, recent <= 30, older) follow the same dates.
-- Motion constants live in the `K` block at the top of `graph-scene.js`. Node positions are never stored.
 
 ## Posting a log entry
 
@@ -145,7 +134,7 @@ node scripts/check-no-business.mjs
 
 It fails on commercial and advertising terms, and on the reserved sub-project
 segment in any shipped path. It also enforces the per-page budget: first-party gzipped JS <= 12,288 B, and no chunk may load without a user action.
-`index.html` must not reference `graph-scene.js` or `three.module`; `assets/js/site.js` may reference them only on a line carrying the `/* user-action-load */` marker.
+`index.html` must not reference `three.module`; `assets/js/map.js` may reference it only on a line carrying the `/* user-action-load */` marker.
 Stale generated outputs (the `index.html` log region, `log/index.html`, `data/nodes.json`)
 only WARN by default, because markdown-only post commits may leave them stale; CI rebuilds them.
 The exit code is unchanged. `--strict` makes stale outputs FAIL (exit 1).
@@ -154,8 +143,7 @@ Code changes must run `node scripts/build-log.mjs`, then `node scripts/check-no-
 ### Tests
 
 - `node --test` runs the `node:test` suite in `tests/*.test.mjs`. The workflow runs it too.
-- `node tests/graph-regression.mjs` is a Playwright run and is not part of the deployed site.
-- It resolves Playwright from `import('playwright')` or the npx cache. First run once:
+- `scripts/make-og.mjs` resolves Playwright from `import('playwright')` or the npx cache. First run once:
   `npx --yes playwright@1.48.2 install chromium`.
 - It falls back to an installed Chrome or Edge when no bundled browser is found.
 
@@ -165,7 +153,7 @@ Code changes must run `node scripts/build-log.mjs`, then `node scripts/check-no-
 - It writes `assets/img/og-home.png`, `og-about.png`, `og-log.png`, `og-work.png` and `og-lab.png`, each <= 60 KB. JPEG (q80) is used only as a fallback when a PNG is too large.
 - Page titles live in the script's page list (`PAGES`).
 - Pages reference the images through the shared meta helper `metaTags` in `scripts/build-log.mjs`.
-- It needs Playwright, resolved the same way as `tests/graph-regression.mjs`.
+- It needs Playwright, resolved as described under Tests.
 - Image URLs carry `?v=<version>` so crawlers refetch after a release (generated from `site.config.json`).
 - `/feed.xml` is generated by `node scripts/build-log.mjs`.
 

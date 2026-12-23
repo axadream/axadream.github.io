@@ -38,6 +38,7 @@ export function validateCards(data, root) {
   }
   for (const c of data.lab) {
     need(c, ['id', 'label', 'title', 'why', 'alt', 'how'], `card ${c.id}`);
+    for (const u of c.uses || []) if (!['ai', 'code', '3d'].includes(u)) errs.push(`card ${c.id}: uses "${u}" must be ai, code or 3d`);
     if (!TRACKS.includes(c.track)) errs.push(`card ${c.id}: track must be one of ${TRACKS.join(', ')}`);
     media(c, `card ${c.id}`);
   }
@@ -77,7 +78,7 @@ function hoodHtml(c) {
 
 function labCard(c, h, drawer) {
   const id = `c-${c.id}`;
-  return `<article class="tile" aria-labelledby="${id}">
+  return `<article class="tile"${drawer ? ` id="${esc(c.id)}"` : ''} aria-labelledby="${id}">
 ${mediaHtml(c, id)}
 <div class="tile-body">
 <span class="kicker k-${c.track}">${esc(c.label)}</span>
@@ -105,21 +106,6 @@ ${hoodHtml(c)}
 }
 
 // ---------- page parts ----------
-
-/** Home: the first shipped card of the first product. */
-export function homeFeature(data) {
-  const p = data.products[0], c = p.shipped[0];
-  return `<article class="tile" aria-labelledby="f-title">
-${mediaHtml(c, 'f-title')}
-<div class="tile-body">
-<span class="kicker">Recently shipped in ${esc(p.name)}</span>
-<h2 id="f-title">${esc(c.title)}</h2>
-<p>${esc(c.why)}</p>
-<a class="more" href="/work/#${esc(c.id)}">See how it works</a>
-</div>
-</article>
-`;
-}
 
 /** Home: the Lab section. Empty while data.lab is empty, so nothing about the Lab is shown. */
 export const homeLab = (data) => (data.lab.length ? `<section class="wrap block" aria-labelledby="lab-title">

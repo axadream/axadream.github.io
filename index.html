@@ -61,18 +61,42 @@
         <a class="btn btn-secondary" href="/work/">See my work</a>
       </p>
     </div>
-<!-- feature:start -->
-<article class="tile" aria-labelledby="f-title">
-<img class="feature-shot" src="/assets/work/oh-summary.webp" width="780" height="520" loading="lazy" decoding="async" alt="OpenHorizon summary panel on a phone, showing a short summary of a sample article">
-<div class="tile-body">
-<span class="kicker">Recently shipped in OpenHorizon</span>
-<h2 id="f-title">Short AI summaries of long articles</h2>
-<p>Get the point of a long article first, then decide whether to read it.</p>
-<a class="more" href="/work/#summaries">See how it works</a>
-</div>
-</article>
-<!-- feature:end -->
   </section>
+
+<!-- map:start -->
+<section class="wrap map" aria-labelledby="map-heading">
+<h2 id="map-heading">Math is the thread between the AI, code and 3D I build.</h2>
+<div class="map-bar">
+<button type="button" class="btn btn-primary" id="map-play">Play the map</button>
+<p id="map-status" role="status"></p>
+<ul class="map-legend" aria-label="Colours"><li class="k-ai">AI</li><li class="k-math">Math</li><li class="k-code">Coding</li><li class="k-3d">3D</li><li class="is-planned">Coming next</li></ul>
+</div>
+<div class="map-frame">
+<div class="map-box" id="map-box">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="52" y1="48" x2="27" y2="42" stroke-dasharray="4 4"/><line x1="52" y1="48" x2="78" y2="27" stroke-dasharray="4 4"/><line x1="52" y1="48" x2="82" y2="67" stroke-dasharray="4 4"/><line x1="44" y1="24" x2="27" y2="42"/><line x1="44" y1="24" x2="78" y2="27"/><line x1="27" y1="42" x2="11" y2="24"/><line x1="27" y1="42" x2="9" y2="44" stroke-dasharray="4 4"/><line x1="44" y1="24" x2="22" y2="13"/><line x1="44" y1="24" x2="38" y2="7"/><line x1="44" y1="24" x2="54" y2="7"/></svg>
+<ul aria-label="Everything on the map">
+<li><a id="n-math" class="map-node k-math is-big is-planned is-on" href="#next-title" draggable="false" title="Math joins it all" style="left:52%;top:48%"><span class="map-dot"></span><span class="map-name">Math</span></a></li>
+<li><a id="n-ai" class="map-node k-ai is-big" href="/work/" draggable="false" title="AI that people can use" style="left:27%;top:42%"><span class="map-dot"></span><span class="map-name">AI</span></a></li>
+<li><a id="n-code" class="map-node k-code is-big" href="https://github.com/axadream" draggable="false" title="Coding" style="left:78%;top:27%"><span class="map-dot"></span><span class="map-name">Coding</span></a></li>
+<li><a id="n-3d" class="map-node k-3d is-big is-planned" href="#next-title" draggable="false" title="3D for the web" style="left:82%;top:67%"><span class="map-dot"></span><span class="map-name">3D</span></a></li>
+<li><a id="n-oh" class="map-node k-ai is-big" href="/work/" draggable="false" title="OpenHorizon" style="left:44%;top:24%"><span class="map-dot"></span><span class="map-name">OpenHorizon</span></a></li>
+<li><a id="n-notes" class="map-node k-ai" href="https://alepax.com/AI_Engineering_Handbook/" draggable="false" title="My AI engineering notes" style="left:11%;top:24%"><span class="map-dot"></span><span class="sr-only">My AI engineering notes</span></a></li>
+<li><a id="n-next-ai" class="map-node k-ai is-planned" href="/work/#planned-title" draggable="false" title="My next AI app" style="left:9%;top:44%"><span class="map-dot"></span><span class="sr-only">My next AI app</span></a></li>
+<li><a id="n-f-summaries" class="map-node k-ai" href="/work/#summaries" draggable="false" title="Short AI summaries of long articles" style="left:22%;top:13%"><span class="map-dot"></span><span class="sr-only">Short AI summaries of long articles</span></a></li>
+<li><a id="n-f-list" class="map-node k-ai" href="/work/#list" draggable="false" title="Built with screen readers in mind" style="left:38%;top:7%"><span class="map-dot"></span><span class="sr-only">Built with screen readers in mind</span></a></li>
+<li><a id="n-f-update" class="map-node k-ai" href="/work/#update" draggable="false" title="Tells you when an update is ready" style="left:54%;top:7%"><span class="map-dot"></span><span class="sr-only">Tells you when an update is ready</span></a></li>
+</ul>
+</div>
+<div class="map-info k-math" id="map-info" aria-live="polite">
+<p id="map-kind">The thread, first cards coming next</p>
+<h3 id="map-title">Math joins it all</h3>
+<p id="map-text">I learn a concept, write it in Python and draw it in motion. The same math runs AI and 3D.</p>
+<a class="more" id="map-link" href="#next-title">See what comes next</a>
+</div>
+</div>
+<script type="application/json" id="map-data">{"nodes":[{"id":"math","x":52,"y":48,"track":"math","big":true,"planned":true,"label":"Math","kind":"The thread, first cards coming next","title":"Math joins it all","text":"I learn a concept, write it in Python and draw it in motion. The same math runs AI and 3D.","link":"See what comes next","href":"#next-title"},{"id":"ai","x":27,"y":42,"track":"ai","big":true,"label":"AI","kind":"AI","title":"AI that people can use","text":"Vectors and probability are how AI compares things and predicts the next word.","link":"See my work","href":"/work/"},{"id":"code","x":78,"y":27,"track":"code","big":true,"label":"Coding","kind":"Coding","title":"Coding","text":"Every idea becomes a program. My code is public, so anyone can check it.","link":"Open my GitHub","href":"https://github.com/axadream"},{"id":"3d","x":82,"y":67,"track":"3d","big":true,"planned":true,"label":"3D","kind":"3D, coming next","title":"3D for the web","text":"Sine, cosine and vectors turn and move every object in a scene.","link":"See what comes next","href":"#next-title"},{"id":"oh","x":44,"y":24,"track":"ai","big":true,"label":"OpenHorizon","kind":"App, live","title":"OpenHorizon","text":"A news reader for people who follow AI and tech but have little time. It installs like an app and needs no account.","link":"See the app","href":"/work/"},{"id":"notes","x":11,"y":24,"track":"ai","kind":"AI notes","title":"My AI engineering notes","text":"I add a note only when I have proved the idea with my own code.","link":"Read my notes","href":"https://alepax.com/AI_Engineering_Handbook/"},{"id":"next-ai","x":9,"y":44,"track":"ai","planned":true,"kind":"AI, coming next","title":"My next AI app","text":"With tests that measure how good its answers are.","link":"See the plan","href":"/work/#planned-title"},{"id":"f-summaries","x":22,"y":13,"track":"ai","kind":"Shipped in OpenHorizon","title":"Short AI summaries of long articles","text":"Get the point of a long article first, then decide whether to read it.","link":"See the feature","href":"/work/#summaries"},{"id":"f-list","x":38,"y":7,"track":"ai","kind":"Shipped in OpenHorizon","title":"Built with screen readers in mind","text":"Each article is one button with a clear name: title, source, date and whether it is unread.","link":"See the feature","href":"/work/#list"},{"id":"f-update","x":54,"y":7,"track":"ai","kind":"Shipped in OpenHorizon","title":"Tells you when an update is ready","text":"A small banner shows when a new version is out. One tap and you have it.","link":"See the feature","href":"/work/#update"}],"edges":[[0,1],[0,2],[0,3],[4,1],[4,2],[1,5],[1,6],[4,7],[4,8],[4,9]]}</script>
+</section>
+<!-- map:end -->
 
 <!-- lab:start -->
 <!-- lab:end -->
@@ -102,6 +126,7 @@
 </footer>
 
 <script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/map.js"></script>
 <!-- motion:start -->
 <!-- motion:end -->
 </body>

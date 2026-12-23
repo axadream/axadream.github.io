@@ -4,7 +4,7 @@
 // does not contain them literally. Also checks version agreement, the
 // section flags in site.config.json, external hosts in shipped
 // .html/.css/.js files, log entry validity, build-log freshness, and the
-// admin/ host allowlist, and that graph chunks load only behind a user action.
+// admin/ host allowlist, and that Three.js loads only behind a user action.
 // Node >= 18, no dependencies.
 
 import { readdir, readFile } from 'node:fs/promises';
@@ -190,12 +190,8 @@ const JS_GZIP_BUDGET = 12288;
 const JS_RAW_WARN = 24000;
 try {
   const parts = [];
-  // graph-scene.js is the lazy chunk of the 3D map. It is counted only when a page has the map's canvas,
-  // because site.js never loads it otherwise. Bringing the map back puts it in the budget again.
-  const files = ['assets/js/site.js', 'assets/js/graph-layout.js', 'assets/js/motion.js'];
-  for (const page of CORE_PAGES) {
-    if ((await readFile(join(root, page), 'utf8')).includes('id="hero-canvas"')) { files.push('assets/js/graph-scene.js'); break; }
-  }
+  // Every first-party script, as if one page used them all.
+  const files = ['assets/js/site.js', 'assets/js/map.js', 'assets/js/motion.js'];
   for (const f of files) {
     parts.push(await readFile(join(root, f), 'utf8'));
   }
@@ -224,9 +220,9 @@ try {
 }
 
 // Load gate (8): per page, no chunk may load without a user action. index.html must
-// not reference the graph chunks at all; assets/js/site.js may reference them only on
+// not reference Three.js at all; assets/js/map.js may reference it only on
 // a line carrying the /* user-action-load */ marker.
-const LAZY_REFS = ['graph-scene.js', 'three.module'];
+const LAZY_REFS = ['three.module'];
 const LAZY_MARKER = '/* user-action-load */';
 try {
   const html = await readFile(join(root, 'index.html'), 'utf8');
@@ -235,17 +231,17 @@ try {
       failures.push(`user-action load: index.html references ${ref}; chunks may load only after a user action`);
     }
   }
-  const siteJs = await readFile(join(root, 'assets', 'js', 'site.js'), 'utf8');
+  const siteJs = await readFile(join(root, 'assets', 'js', 'map.js'), 'utf8');
   let refLines = 0;
   siteJs.split(/\r?\n/).forEach((line, i) => {
     if (!LAZY_REFS.some((ref) => line.includes(ref))) return;
     refLines++;
     if (!line.includes(LAZY_MARKER)) {
-      failures.push(`user-action load: assets/js/site.js line ${i + 1} references a lazy chunk without ${LAZY_MARKER}`);
+      failures.push(`user-action load: assets/js/map.js line ${i + 1} references a lazy chunk without ${LAZY_MARKER}`);
     }
   });
   if (refLines === 0) {
-    failures.push('user-action load: assets/js/site.js has no reference to graph-scene.js or three.module (graph not wired)');
+    failures.push('user-action load: assets/js/map.js has no reference to three.module (map not wired)');
   }
 } catch (e) {
   failures.push(`user-action load: cannot read sources (${e.message})`);
