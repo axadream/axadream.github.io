@@ -11,6 +11,9 @@ const repo = join(here, '..');
 const fx = (n) => readFileSync(join(here, 'fixtures', 'log', n), 'utf8');
 const errsOf = (n) => validateEntry(parseEntryFile(fx(n)));
 
+// The Lab page exists only once data/cards.json has a lab card.
+const hasLab = JSON.parse(readFileSync(join(repo, 'data', 'cards.json'), 'utf8')).lab.length > 0;
+
 test('valid fixtures parse and validate', () => {
   const o = parseEntryFile(fx('valid.md'));
   assert.equal(o.minutes, 69);
@@ -142,7 +145,7 @@ test('build: numbering, escaping, counts, --check round-trip', () => {
     assert.ok(!/log-ep\d/.test(home));
     assert.ok(!r.outputs['index.html'].includes('log-row'), 'no log rows on Home');
 
-    assert.deepEqual(outOfDate(root, r.outputs).sort(), ['data/nodes.json', 'feed.xml', 'index.html', 'log/index.html', 'work/index.html']);
+    assert.deepEqual(outOfDate(root, r.outputs).sort(), ['data/nodes.json', 'feed.xml', 'index.html', ...(hasLab ? ['lab/index.html'] : []), 'log/index.html', 'work/index.html']);
     writeOutputs(root, r.outputs);
     assert.deepEqual(outOfDate(root, build({ root }).outputs), []);
     writeFileSync(join(root, 'data', 'nodes.json'), '[]\n');
@@ -221,10 +224,10 @@ test('about page, home JSON-LD and content/about.md share one jobTitle', () => {
   assert.ok(readFileSync(join(repo, 'index.html'), 'utf8').includes(ld));
 });
 
-test('sitemap.xml lists exactly 5 URLs, without the unlinked log', () => {
+test('sitemap.xml lists every public page once, without the unlinked log', () => {
   const sm = readFileSync(join(repo, 'sitemap.xml'), 'utf8');
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 5, locs.join(' '));
+  assert.equal(locs.length, hasLab ? 6 : 5, locs.join(' '));
   assert.ok(locs.includes('https://alepax.com/work/'));
   assert.ok(!locs.includes('https://alepax.com/log/'), 'the archive is noindex');
   assert.ok(locs.includes('https://alepax.com/about/'));

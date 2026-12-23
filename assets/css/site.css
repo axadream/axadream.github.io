@@ -284,7 +284,7 @@ a.log-card-id:hover { color: var(--accent); border-color: var(--accent); }
 .tile-body { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .tile h2, .tile h3 { font-size: 1.38rem; line-height: 1.25; letter-spacing: 0; text-wrap: balance; }
 .tile p { color: var(--muted); }
-.tiles { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.tiles { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
 .motion { background: #0A0D12; }
 .motion canvas, .motion video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .motion button { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; border-block: 1px solid #2A313C; background: #11161D; color: #E6EDF3; font: 500 .94rem var(--font); cursor: pointer; }
