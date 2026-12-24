@@ -2,12 +2,12 @@
   "products": [
     {
       "id": "oh",
-      "name": "OpenHorizon",
+      "name": "Feedalcove",
       "type": "App",
       "status": "Live",
       "problem": "A news reader for people who follow AI and tech but have little time. It installs like an app and needs no account.",
-      "live": "/OpenHorizon/",
-      "code": "https://github.com/axadream/OpenHorizon",
+      "live": "/Feedalcove/",
+      "code": "https://github.com/axadream/Feedalcove",
       "facts": [
         [
           "Built with",
@@ -33,9 +33,9 @@
           "title": "Short AI summaries of long articles",
           "why": "Get the point of a long article first, then decide whether to read it.",
           "image": "/assets/work/oh-summary.webp",
-          "alt": "OpenHorizon summary panel on a phone, showing a short summary of a sample article",
+          "alt": "Feedalcove summary panel on a phone, showing a short summary of a sample article",
           "how": "It uses the browser's own model first, then a small model you can switch on, then an offline summarizer. The picture shows the offline summarizer, which picks the key sentences without a model.",
-          "code": "https://github.com/axadream/OpenHorizon"
+          "code": "https://github.com/axadream/Feedalcove"
         },
         {
           "id": "list",
@@ -43,9 +43,9 @@
           "title": "Built with screen readers in mind",
           "why": "Each article is one button with a clear name: title, source, date and whether it is unread.",
           "image": "/assets/work/oh-list.webp",
-          "alt": "OpenHorizon article list on a phone, filled with sample articles",
+          "alt": "Feedalcove article list on a phone, filled with sample articles",
           "how": "A list of named buttons, plus an \"Actions for\" button so no swipe is needed. Testing on real devices with TalkBack and VoiceOver is still to do.",
-          "code": "https://github.com/axadream/OpenHorizon/pull/3"
+          "code": "https://github.com/axadream/Feedalcove/pull/3"
         },
         {
           "id": "update",
@@ -53,9 +53,9 @@
           "title": "Tells you when an update is ready",
           "why": "A small banner shows when a new version is out. One tap and you have it.",
           "image": "/assets/work/oh-update.webp",
-          "alt": "OpenHorizon banner on a phone: Update available, with a Reload button",
+          "alt": "Feedalcove banner on a phone: Update available, with a Reload button",
           "how": "A service worker looks for a new version every hour, when you return to the app and when you come back online. It reloads only when you say so.",
-          "code": "https://github.com/axadream/OpenHorizon/pull/2"
+          "code": "https://github.com/axadream/Feedalcove/pull/2"
         }
       ]
     }

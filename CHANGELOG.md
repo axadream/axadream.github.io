@@ -4,6 +4,17 @@ All notable changes to this site are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-24
+
+### Changed
+
+- The app OpenHorizon is now called Feedalcove, at `/Feedalcove/`. Its name and links change on Home, Work, the archive page and the sitemap.
+- The guard also reserves the new app address, and allows exactly two files at the old one.
+
+### Added
+
+- `OpenHorizon/`: a redirect to `/Feedalcove/`, and a small service worker that moves people who still have the old app saved in their browser.
+
 ## [2.0.0] - 2026-12-23
 
 ### Added

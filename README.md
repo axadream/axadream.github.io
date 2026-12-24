@@ -44,6 +44,7 @@ To add the first Lab card:
 - `data/nodes.json` - log and project data from the old map; no page uses it now
 - `vendor/three.module.min.js` - Three.js, pinned to 0.170.0
 - `assets/img/` - images and icons
+- `OpenHorizon/` - sends the app's old address to `/Feedalcove/`; keep both files
 - `archive/` - legacy pages, marked noindex and disallowed in `robots.txt`
 - `scripts/check-no-business.mjs` - repository guard (see below)
 
@@ -133,7 +134,7 @@ node scripts/check-no-business.mjs
 ```
 
 It fails on commercial and advertising terms, and on the reserved sub-project
-segment in any shipped path. It also enforces the per-page budget: first-party gzipped JS <= 12,288 B, and no chunk may load without a user action.
+segments in any shipped path, except the two redirect files in `OpenHorizon/`. It also enforces the per-page budget: first-party gzipped JS <= 12,288 B, and no chunk may load without a user action.
 `index.html` must not reference `three.module`; `assets/js/map.js` may reference it only on a line carrying the `/* user-action-load */` marker.
 Stale generated outputs (the `index.html` log region, `log/index.html`, `data/nodes.json`)
 only WARN by default, because markdown-only post commits may leave them stale; CI rebuilds them.
@@ -162,7 +163,7 @@ Code changes must run `node scripts/build-log.mjs`, then `node scripts/check-no-
 - GitHub Pages user site, published from branch `main`.
 - `CNAME` holds the custom domain and must stay.
 - `.nojekyll` disables Jekyll processing.
-- OpenHorizon is a separate repository, served at `/OpenHorizon/` by GitHub Pages.
+- Feedalcove is a separate repository, served at `/Feedalcove/` by GitHub Pages.
   Nothing with that name may be added to this repository.
 - To publish, merge `v1-site` into `main`.
 - The `lighthouse` job runs after `build` on the staged site, using @lhci/cli (dev-only, pinned). It checks `/`, `/about/` and `/work/`, plus `/lab/` once it exists (not `/log/`, which is noindex) against the thresholds (performance >= 0.90, accessibility = 1, best-practices >= 0.95, seo = 1, home page <= 150 KB before any click). Deploy waits for it, so a failing assertion blocks the release.

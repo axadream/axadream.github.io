@@ -1,5 +1,5 @@
 [
-  {"id":"openhorizon","type":"project","status":"released","label":"OpenHorizon","updated":"2026-11-11","url":"/OpenHorizon/"},
+  {"id":"feedalcove","type":"project","status":"released","label":"Feedalcove","updated":"2026-11-11","url":"/Feedalcove/"},
   {"id":"next-ai-project","type":"project","status":"planned","label":"Next AI project: RAG or agent, with evals","title":"Next AI project","url":"/work/"},
   {"id":"log-20261203T205308Z","type":"log","label":"Ep 16 · 2026-12-03 · Proved with own runs that a wrong part count raises ValueEr…","date":"2026-12-03","url":"/log/#e-20261203T205308Z","track":"ai-study"},
   {"id":"log-20261202T200000Z","type":"log","label":"Ep 15 · 2026-12-02 · Quiz: missed L0-007 and L0-008, passed both on retry by run…","date":"2026-12-02","url":"/log/#e-20261202T200000Z","track":"ai-study"},
