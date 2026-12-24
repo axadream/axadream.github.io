@@ -241,7 +241,7 @@ function between(html, startTag, endTag) {
 /** Start-here nav: exactly three links; the handbook link is omitted when handbook_base is empty. */
 export function startHereHtml(base = '') {
   const items = [
-    '    <li><a href="/OpenHorizon/">OpenHorizon</a></li>\n',
+    '    <li><a href="/Feedalcove/">Feedalcove</a></li>\n',
     base ? `    <li><a href="${esc(base)}">Handbook</a></li>\n` : '',
     '    <li><a href="https://github.com/axadream" rel="noopener noreferrer">GitHub</a></li>\n',
   ].join('');
@@ -517,7 +517,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
 
   const outputs = {
     'index.html': home,
-    'work/index.html': cardPage(home, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'OpenHorizon, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
+    'work/index.html': cardPage(home, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'Feedalcove, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
     ...(cards.lab.length ? { 'lab/index.html': cardPage(home, version, { path: '/lab/', title: 'Lab by Alex Pintea', desc: 'Math in real life: small cards that move, each with the calculation behind it.', image: 'og-lab.png', main: labMain(cards) }) } : {}),
     'log/index.html': archiveHtml(home, valid, base, version),
     'feed.xml': feedXml(valid),

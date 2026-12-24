@@ -11,7 +11,7 @@ const PAGES = [
 	['home', 'I build practical AI tools.\nMy day job is factory-floor software.', { kicker: false }],
 	['about', 'I work where the factory floor\nmeets software.', { kicker: false }],
 	['log', 'Practice log'],
-	['work', 'OpenHorizon and what comes next'],
+	['work', 'Feedalcove and what comes next'],
 	['lab', 'Math in real life'],
 ];
 

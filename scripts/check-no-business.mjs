@@ -32,7 +32,10 @@ const terms = [
   ['out', 'brain'],
 ].map((p) => p.join('').toLowerCase());
 
-const reservedSegment = ['Open', 'Horizon'].join('').toLowerCase();
+// The app is its own repository, served at /Feedalcove/. A folder with that name here would clash with it.
+const reservedSegments = ['feedalcove', 'openhorizon'];
+// The app's old address: only these two files, which send visitors to /Feedalcove/.
+const redirectFiles = new Set(['OpenHorizon/index.html', 'OpenHorizon/sw.js']);
 
 // Hosts that may appear in shipped .html/.css/.js files (archive/, scripts/, admin/ excluded).
 const allowedHosts = new Set([
@@ -75,8 +78,9 @@ async function walk(dir) {
     if (!entry.isFile()) continue;
 
     const segments = rel.split(sep).map((s) => s.toLowerCase());
-    if (segments.includes(reservedSegment)) {
-      failures.push(`${rel}: path contains reserved segment "${reservedSegment}"`);
+    const reserved = segments.find((s) => reservedSegments.includes(s));
+    if (reserved && !redirectFiles.has(rel.split(sep).join('/'))) {
+      failures.push(`${rel}: path contains reserved segment "${reserved}"`);
     }
 
     const ext = entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase();
