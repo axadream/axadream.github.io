@@ -7,7 +7,7 @@
 // Inputs : content/log/*.md, schema/log-entry.schema.json, data/projects.json, data/cards.json, index.html
 // Also: content/about.md -> about/index.html, sitemap.xml entries, and index.html JSON-LD jobTitle.
 // Outputs: index.html (only the map, lab and next regions), work/index.html, lab/index.html,
-//          log/index.html (unlinked archive, noindex), feed.xml, data/nodes.json (log data, no page uses it)
+//          log/index.html (unlinked archive, noindex), feed.xml (shipped cards), data/nodes.json (log data, no page uses it)
 // The cards themselves are checked and rendered in cards.mjs.
 // Schema-invalid entries are reported, skipped, and make the run exit 1. A front matter PARSE failure
 // throws (exit 1, names the file). Drafts are skipped silently.
@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadCards, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
+import { loadCards, feedCards, homeLab, homeNext, labNav, workMain, labMain } from './cards.mjs';
 import { mapHtml } from './map.mjs';
 
 const NODE_COUNT = 12;
@@ -24,6 +24,7 @@ const LABEL_MAX = 60;
 const ROOT_DEFAULT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMA_PATH = join(ROOT_DEFAULT, 'schema', 'log-entry.schema.json');
 const SCHEMA = JSON.parse(readFileSync(SCHEMA_PATH, 'utf8'));
+const FEED_TITLE = 'Alex Pintea: recently shipped';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // ---------- parsing ----------
@@ -276,49 +277,54 @@ export function metaTags({ title, desc, url, image, version, profile = false, fe
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${esc(img)}">`,
-    ...(feed ? ['<link rel="alternate" type="application/atom+xml" title="Practice log" href="https://alepax.com/feed.xml">'] : []),
+    ...(feed ? [`<link rel="alternate" type="application/atom+xml" title="${FEED_TITLE}" href="https://alepax.com/feed.xml">`] : []),
   ].join('\n');
 }
 
 const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o).replace(/</g, '\\u003c')}\n</script>\n`;
 
-const FEED_COUNT = 10;
+const POST_COUNT = 10;
 const newestFirst = (list, n) => [...list].reverse().slice(0, n);
 
-/** Atom 1.0 feed of the newest entries. Deterministic: `updated` is the newest entry timestamp. */
-export function feedXml(entries) {
-  const newest = newestFirst(entries, FEED_COUNT);
-  const iso = (ts) => new Date(ts).toISOString();
-  const updated = newest.length ? iso(newest[0].ts) : '1970-01-01T00:00:00.000Z';
-  const items = newest.map((e) => {
-    const url = `https://alepax.com/log/#e-${e.cts}`;
+/**
+ * Atom 1.0 feed of the shipped cards, newest first. `items` comes from feedCards() in cards.mjs.
+ * The <id> uses only the page and the card id, so editing a card never makes it look new to a feed reader.
+ */
+export function feedXml(items) {
+  const iso = (date) => `${date}T00:00:00Z`;
+  const updated = items.length ? iso(items[0].date) : '1970-01-01T00:00:00Z';
+  const entries = items.map((c) => {
+    const url = `https://alepax.com${c.page}#${c.id}`;
     return `  <entry>
     <id>${esc(url)}</id>
-    <title>${esc(`Ep ${e.n} · ${e.track}`)}</title>
+    <title>${esc(c.title)}</title>
     <link href="${esc(url)}"/>
-    <updated>${iso(e.ts)}</updated>
-    <summary>${esc(e.text)}</summary>
+    <updated>${iso(c.date)}</updated>
+    <summary>${esc(c.why)}</summary>
   </entry>
 `;
   }).join('');
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>https://alepax.com/feed.xml</id>
-  <title>Alex Pintea — practice log</title>
+  <title>${FEED_TITLE}</title>
   <link rel="self" type="application/atom+xml" href="https://alepax.com/feed.xml"/>
-  <link rel="alternate" type="text/html" href="https://alepax.com/log/"/>
+  <link rel="alternate" type="text/html" href="https://alepax.com/work/"/>
   <updated>${updated}</updated>
   <author><name>Alex Pintea</name><uri>https://alepax.com/</uri></author>
-${items}</feed>
+${entries}</feed>
 `;
 }
+
+const RSS_LINK = ' · <a href="/feed.xml">RSS</a>';
 
 /** Shared page chrome taken from index.html: head template, header (nav fixed for sub-pages), footer. */
 function chrome(index, version, { current = '', archive = false } = {}) {
   const themeScript = (/<script>try\{var t=localStorage\.theme[\s\S]*?<\/script>/.exec(index) || [])[0];
   const header = (/<header class="site-header">[\s\S]*?<\/header>/.exec(index) || [])[0];
-  const footer = (/<footer class="site-footer">[\s\S]*?<\/footer>/.exec(index) || [])[0];
+  let footer = (/<footer class="site-footer">[\s\S]*?<\/footer>/.exec(index) || [])[0];
   if (!themeScript || !header || !footer) throw new Error('index.html: theme script, header or footer not found');
+  if (archive) footer = footer.replace(RSS_LINK, ''); // the feed no longer lists the log
   const nav = current ? header.replace(`<a href="${current}">`, `<a href="${current}" aria-current="page">`) : header;
   if (current && nav === header) throw new Error(`index.html header: link ${current} not found`);
   // title/desc are plain text (escaped here); image is a file name under /assets/img/.
@@ -335,7 +341,7 @@ function chrome(index, version, { current = '', archive = false } = {}) {
 ${archive ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#0E1116" id="tc">
 <meta name="color-scheme" content="dark">
 ${themeScript}
-${metaTags({ title, desc, url: canonical, image, version, profile, feed: archive })}
+${metaTags({ title, desc, url: canonical, image, version, profile, feed: !archive })}
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -427,7 +433,7 @@ function archiveHtml(index, entries, base, version) {
   const author = { '@type': 'Person', name: PERSON.name, url: PERSON.url };
   const blog = {
     '@context': 'https://schema.org', '@type': 'Blog', name: 'Practice log', url: 'https://alepax.com/log/', author,
-    blogPost: newestFirst(entries, FEED_COUNT).map((e) => ({
+    blogPost: newestFirst(entries, POST_COUNT).map((e) => ({
       '@type': 'BlogPosting', headline: `Ep ${e.n} · ${e.track}`, url: `https://alepax.com/log/#e-${e.cts}`, datePublished: e.date, author,
     })),
   };
@@ -520,7 +526,7 @@ export function build({ root = ROOT_DEFAULT } = {}) {
     'work/index.html': cardPage(home, version, { path: '/work/', title: 'Work by Alex Pintea', desc: 'Feedalcove, a news reader for AI and tech: what it does, how it is built and what shipped recently.', image: 'og-work.png', main: workMain(cards) }),
     ...(cards.lab.length ? { 'lab/index.html': cardPage(home, version, { path: '/lab/', title: 'Lab by Alex Pintea', desc: 'Math in real life: small cards that move, each with the calculation behind it.', image: 'og-lab.png', main: labMain(cards) }) } : {}),
     'log/index.html': archiveHtml(home, valid, base, version),
-    'feed.xml': feedXml(valid),
+    'feed.xml': feedXml(feedCards(cards, cfg.lab === true)),
     'data/nodes.json': '[\n' + nodes.map((n) => '  ' + JSON.stringify(n)).join(',\n') + '\n]\n',
   };
   const smPath = join(root, 'sitemap.xml');

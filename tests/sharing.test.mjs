@@ -60,7 +60,8 @@ for (const p of pages()) {
     assert.equal(metaContent(html, 'name', 'twitter:card').length, 1, 'twitter:card present');
 
     const feedLinks = attrs(html, /<link rel="alternate" type="application\/atom\+xml"[^>]*href="([^"]*)"/g);
-    assert.deepEqual(feedLinks, p === 'log/index.html' ? [FEED_URL] : [], 'only the archive announces the log feed');
+    assert.equal(html.includes('<a href="/feed.xml">RSS</a>'), p !== 'log/index.html', 'RSS link in the footer');
+    assert.deepEqual(feedLinks, p === 'log/index.html' ? [] : [FEED_URL], 'every page except the archive announces the feed');
   });
 }
 
@@ -94,14 +95,14 @@ test('legacy assets/img/og.png is removed', () => {
 
 // ---------- c) Atom feed ----------
 
-test('feed.xml is a valid Atom skeleton with 1..10 entries', () => {
+test('feed.xml is a valid Atom skeleton with at least one entry', () => {
   const xml = read('feed.xml');
   assert.ok(xml.startsWith('<?xml'), 'starts with <?xml');
   assert.match(xml, /<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/);
   const head = xml.slice(0, xml.indexOf('<entry>') === -1 ? xml.length : xml.indexOf('<entry>'));
   assertHasTags(head, 'feed');
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
-  assert.ok(entries.length >= 1 && entries.length <= 10, `1..10 entries, got ${entries.length}`);
+  assert.ok(entries.length >= 1, 'at least one entry');
   for (const e of entries) {
     assertHasTags(e, 'entry');
     assert.match(e, /<link href="[^"]+"\/>/, 'entry has <link>');
@@ -179,7 +180,7 @@ test('every generated page footer shows (c) year and version, no date, year is n
     return ts ? Number(ts[1].slice(0, 4)) : null; // year as written in the ts
   }).filter((y) => y !== null);
   const newest = Math.max(...years);
-  const re = new RegExp(`<p class="foot-ver">© (\\d{4}) Alex Pintea · <a [^>]*>v${version.replace(/\./g, '\\.')}</a></p>`);
+  const re = new RegExp(`<p class="foot-ver">© (\\d{4}) Alex Pintea · <a [^>]*>v${version.replace(/\./g, '\\.')}</a>(?: · <a href="/feed\\.xml">RSS</a>)?</p>`);
   for (const p of pages()) {
     const html = read(p);
     const m = re.exec(html);

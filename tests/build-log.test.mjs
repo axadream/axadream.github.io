@@ -239,7 +239,7 @@ test('the log archive is noindex and no other page links to it', () => {
   const read = (p) => readFileSync(join(repo, p), 'utf8');
   assert.ok(read('log/index.html').includes('<meta name="robots" content="noindex">'));
   for (const p of ['index.html', 'work/index.html', 'about/index.html']) {
-    assert.doesNotMatch(read(p), /href="[^"]*(\/log\/|#log|feed\.xml)/, p);
+    assert.doesNotMatch(read(p), /href="[^"]*(\/log\/|#log)/, p);
     assert.ok(!read(p).includes('noindex'), `${p} stays indexable`);
   }
 });

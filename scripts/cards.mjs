@@ -12,6 +12,8 @@ const TRACKS = ['ai', 'math', '3d'];
 const TYPES = ['App', 'Website', 'SaaS', 'AIaaS'];
 const STATUSES = ['Live', 'Beta', 'Planned'];
 
+const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !Number.isNaN(Date.parse(d));
+
 /** Returns a list of problems; an empty list means the data can be published. */
 export function validateCards(data, root) {
   const errs = [];
@@ -32,12 +34,13 @@ export function validateCards(data, root) {
     if (!STATUSES.includes(p.status)) errs.push(`product ${p.id}: status must be one of ${STATUSES.join(', ')}`);
     for (const c of p.shipped) {
       need(c, ['id', 'date', 'title', 'why', 'alt', 'how'], `card ${c.id}`);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) errs.push(`card ${c.id}: date must be YYYY-MM-DD`);
+      if (!isDate(c.date)) errs.push(`card ${c.id}: date must be YYYY-MM-DD`);
       media(c, `card ${c.id}`);
     }
   }
   for (const c of data.lab) {
-    need(c, ['id', 'label', 'title', 'why', 'alt', 'how'], `card ${c.id}`);
+    need(c, ['id', 'date', 'label', 'title', 'why', 'alt', 'how'], `card ${c.id}`);
+    if (!isDate(c.date)) errs.push(`card ${c.id}: date must be YYYY-MM-DD`);
     for (const u of c.uses || []) if (!['ai', 'code', '3d'].includes(u)) errs.push(`card ${c.id}: uses "${u}" must be ai, code or 3d`);
     if (!TRACKS.includes(c.track)) errs.push(`card ${c.id}: track must be one of ${TRACKS.join(', ')}`);
     media(c, `card ${c.id}`);
@@ -55,6 +58,13 @@ export function loadCards(root) {
   const errs = validateCards(data, root);
   if (errs.length) throw new Error(`data/cards.json:\n  ${errs.join('\n  ')}`);
   return data;
+}
+
+/** Cards for feed.xml, newest first; cards with the same date keep their order from the file. */
+export function feedCards(data, withLab) {
+  const work = data.products.flatMap((p) => p.shipped).map((c) => ({ ...c, page: '/work/' }));
+  const lab = withLab ? data.lab.map((c) => ({ ...c, page: '/lab/' })) : [];
+  return [...work, ...lab].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // ---------- pieces ----------

@@ -8,7 +8,7 @@ import { validateCards, homeLab, labNav, labMain } from '../scripts/cards.mjs';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(repo, p), 'utf8');
 const data = () => JSON.parse(read('data/cards.json'));
-const sample = () => ({ id: 'log', track: 'math', label: 'Math, logarithms', title: 'A sample card', why: 'Why it matters.', motion: 'decibels', alt: 'A curve', how: 'How it works.' });
+const sample = () => ({ id: 'log', date: '2026-12-20', track: 'math', label: 'Math, logarithms', title: 'A sample card', why: 'Why it matters.', motion: 'decibels', alt: 'A curve', how: 'How it works.' });
 const errsAfter = (change) => { const d = data(); d.lab = [sample()]; change(d); return validateCards(d, repo).join('\n'); };
 const PAGES = ['index.html', 'work/index.html', 'about/index.html', 'log/index.html'];
 
@@ -19,6 +19,7 @@ test('the published card data is valid, and so is a sample lab card', () => {
 
 test('bad card data is refused with a clear message', () => {
   assert.match(errsAfter((d) => { delete d.lab[0].why; }), /card log: missing "why"/);
+  assert.match(errsAfter((d) => { delete d.lab[0].date; }), /card log: missing "date"/);
   assert.match(errsAfter((d) => { d.lab[0].motion = 'nope'; }), /motion "nope" is not in motion\.js/);
   assert.match(errsAfter((d) => { d.lab[0].learned = '[one sentence]'; }), /placeholder left in the data: \[one sentence\]/);
   assert.match(errsAfter((d) => { d.products[0].shipped[0].date = 'soon'; }), /date must be YYYY-MM-DD/);
