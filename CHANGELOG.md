@@ -4,6 +4,18 @@ All notable changes to this site are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-24
+
+### Added
+
+- An RSS link in the footer, and a feed link in the head of Home, Work and About, so feed readers find it.
+
+### Changed
+
+- `/feed.xml` now lists the shipped cards, newest first, instead of the old log entries. Each entry opens its card.
+- Lab cards need a `date`. They join the feed when `lab` is `true` in `site.config.json`.
+- `/log/` stays online but no longer links to the feed.
+
 ## [2.0.1] - 2026-12-24
 
 ### Changed

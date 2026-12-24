@@ -109,9 +109,13 @@ test('front matter parse failures throw', () => {
   assert.throws(() => parseEntryFile('---\nts: 2026-11-08T10:00:00Z\ntrace: "never closed\n---\nb'), /unterminated/);
 });
 
+// Every picture that data/cards.json uses, so a new card needs no change here.
+const cardData = JSON.parse(readFileSync(join(repo, 'data/cards.json'), 'utf8'));
+const cardImages = [...cardData.products.flatMap((p) => p.shipped), ...cardData.lab].filter((c) => c.image).map((c) => c.image.slice(1));
+
 function tempRoot(files, config) {
   const root = mkdtempSync(join(tmpdir(), 'build-log-'));
-  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'data/cards.json', 'assets/js/motion.js', 'assets/work/oh-summary.webp', 'assets/work/oh-list.webp', 'assets/work/oh-update.webp']) {
+  for (const f of ['index.html', 'schema/log-entry.schema.json', 'data/projects.json', 'data/cards.json', 'assets/js/motion.js', ...cardImages]) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));
   }
@@ -239,7 +243,7 @@ test('the log archive is noindex and no other page links to it', () => {
   const read = (p) => readFileSync(join(repo, p), 'utf8');
   assert.ok(read('log/index.html').includes('<meta name="robots" content="noindex">'));
   for (const p of ['index.html', 'work/index.html', 'about/index.html']) {
-    assert.doesNotMatch(read(p), /href="[^"]*(\/log\/|#log|feed\.xml)/, p);
+    assert.doesNotMatch(read(p), /href="[^"]*(\/log\/|#log)/, p);
     assert.ok(!read(p).includes('noindex'), `${p} stays indexable`);
   }
 });
