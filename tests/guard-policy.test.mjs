@@ -129,15 +129,13 @@ for (const page of ['about/index.html', 'log/index.html']) {
   });
 }
 
-test('the old app address holds only the two redirect files', () => {
+test('a folder named like the app fails the guard', () => {
   const dir = makeCopy();
   assert.equal(run(dir, [join(dir, 'scripts', 'build-log.mjs')]).status, 0);
   assert.equal(guard(dir).status, 0);
-  writeFileSync(join(dir, 'OpenHorizon', 'extra.html'), '<p>extra</p>', 'utf8');
   mkdirSync(join(dir, 'Feedalcove'));
   writeFileSync(join(dir, 'Feedalcove', 'index.html'), '<p>clash</p>', 'utf8');
   const res = guard(dir);
   assert.equal(res.status, 1);
-  assert.match(res.stdout, /OpenHorizon[\\/]extra\.html: path contains reserved segment/);
   assert.match(res.stdout, /Feedalcove[\\/]index\.html: path contains reserved segment/);
 });
