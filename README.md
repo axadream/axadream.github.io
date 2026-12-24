@@ -50,7 +50,6 @@ A feed reader recognises an entry by its id, which is the page plus the card's `
 - `data/nodes.json` - log and project data from the old map; no page uses it now
 - `vendor/three.module.min.js` - Three.js, pinned to 0.170.0
 - `assets/img/` - images and icons
-- `OpenHorizon/` - sends the app's old address to `/Feedalcove/`; keep both files
 - `archive/` - legacy pages, marked noindex and disallowed in `robots.txt`
 - `scripts/check-no-business.mjs` - repository guard (see below)
 
@@ -140,7 +139,7 @@ node scripts/check-no-business.mjs
 ```
 
 It fails on commercial and advertising terms, and on the reserved sub-project
-segments in any shipped path, except the two redirect files in `OpenHorizon/`. It also enforces the per-page budget: first-party gzipped JS <= 12,288 B, and no chunk may load without a user action.
+segment `feedalcove` in any shipped path. It also enforces the per-page budget: first-party gzipped JS <= 12,288 B, and no chunk may load without a user action.
 `index.html` must not reference `three.module`; `assets/js/map.js` may reference it only on a line carrying the `/* user-action-load */` marker.
 Stale generated outputs (the `index.html` log region, `log/index.html`, `data/nodes.json`)
 only WARN by default, because markdown-only post commits may leave them stale; CI rebuilds them.

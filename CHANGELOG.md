@@ -4,6 +4,13 @@ All notable changes to this site are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-24
+
+### Removed
+
+- `OpenHorizon/`, the redirect from the app's old address. The app is at `/Feedalcove/`.
+- The guard's exception for that folder.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added
